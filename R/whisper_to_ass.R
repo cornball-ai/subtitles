@@ -103,13 +103,13 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
       start <- seconds_to_ass(time_to_seconds(t$token_from[1]))
       end   <- seconds_to_ass(time_to_seconds(t$token_to[nrow(t)]))
 
-      text <- tokens_to_karaoke(t)
+      text <- paste0("{", tokens_to_karaoke(t), "}")
 
       # Apply line breaking if requested (convert \n to \N for ASS format)
-      if (!is.null(max_chars_per_line)) {
-        text <- insert_newline(text, width = max_chars_per_line)
-        text <- gsub("\n", "\\\\N", text)
-      }
+      # if (!is.null(max_chars_per_line)) {
+      #   text <- insert_newline(text, width = max_chars_per_line)
+      #   text <- gsub("\n", "\\\\N", text)
+      # }
 
       events <- c(
         events,
