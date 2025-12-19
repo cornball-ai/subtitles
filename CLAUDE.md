@@ -182,3 +182,259 @@ Keep it:
 
 You are building a **glue package**, and glue packages only succeed when they are humble and precise.
 
+
+---
+Here’s a **clean, actionable checklist** for what to put into the **`subtitles`** package tomorrow, distilled from everything we just learned. This is ordered from **must-have (stability)** to **nice-to-have (polish)**, and scoped so the package stays small and honest.
+
+---
+
+# 1. Core fixes that must be baked in (non-negotiable)
+
+These are not features — they are **correctness requirements**.
+
+## 1.1 Always emit `PlayResX` / `PlayResY`
+
+**Why:** ASS without PlayRes silently renders off-screen.
+
+* Add to `whisper_to_ass()`:
+
+  * Default to video resolution if known
+  * Otherwise accept `playres = c(x, y)`
+  * Never write ASS without it
+
+```ini
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1080
+```
+
+---
+
+## 1.2 Never emit zero-length karaoke tokens
+
+**Why:** `\k0` causes libass to render *nothing* with no error.
+
+* Enforce minimum duration:
+
+```r
+durations[durations < 1] <- 1
+```
+
+This single line prevents a catastrophic silent failure.
+
+---
+
+## 1.3 Dialogue margins must override style margins
+
+**Why:** Shorts UI will cover captions otherwise.
+
+* Always emit explicit margins in `Dialogue:` lines
+* Do **not** rely on style margins
+
+```ass
+Dialogue: ...,Default,,40,40,80,,Text
+```
+
+---
+
+## 1.4 Safe path handling in `burn_subtitles()`
+
+**Why:** FFmpeg fails silently on unquoted paths.
+
+* Normalize + quote subtitle paths
+* Use `error_on_status = FALSE`
+* Surface stderr on failure
+
+---
+
+# 2. First-class presets (this is your value)
+
+These should be **simple, opinionated presets**, not a styling DSL.
+
+## 2.1 `preset = "shorts"` (default)
+
+Encodes everything we tuned tonight:
+
+* FontSize ~56
+* Outline 3
+* Shadow 1
+* Bottom margin ~80
+* Alignment bottom-center
+* 1080×1080 PlayRes (or 9:16 option)
+
+Users should not need to think.
+
+## 2.2 Optional `preset = "horizontal"`
+
+Smaller font, tighter margins, 16:9 assumptions.
+
+---
+
+# 3. Text layout (what fixed your “no line breaks” issue)
+
+## 3.1 Line breaking at generation time
+
+Add to `whisper_to_ass()`:
+
+* `max_chars_per_line`
+* Default ~22 for Shorts
+* Hard cap at 2–3 lines
+
+Use `\N` explicitly — never rely on auto-wrap.
+
+---
+
+## 3.2 Token-aware wrapping (not tonight, but soon)
+
+Later improvement:
+
+* Wrap on token boundaries
+* Avoid breaking mid-word
+* Keep punctuation with words
+
+But **basic `strwrap()` is fine for v1**.
+
+---
+
+# 4. Karaoke support (explicitly optional)
+
+## 4.1 `karaoke = FALSE` by default
+
+Given the failure mode, karaoke must be opt-in.
+
+## 4.2 Karaoke guardrails
+
+When enabled:
+
+* Enforce min duration
+* Strip punctuation-only tokens
+* Normalize spacing
+* Optionally color-highlight active word
+
+If karaoke fails, **fail loudly**, don’t render nothing.
+
+---
+
+# 5. Defensive validation (saves hours of debugging)
+
+Add a lightweight validator:
+
+```r
+validate_ass(x)
+```
+
+Checks:
+
+* PlayRes present
+* At least one Dialogue line
+* No `\k0`
+* Margins set
+* Style exists
+
+Warn, don’t stop — except for fatal cases.
+
+---
+
+# 6. CLI-first transparency (package philosophy)
+
+These are *documentation* requirements, but important.
+
+## 6.1 Always show the FFmpeg command
+
+Option like:
+
+```r
+burn_subtitles(..., dry_run = TRUE)
+```
+
+Returns the exact command string.
+
+## 6.2 Clear README statements
+
+Explicitly say:
+
+* FFmpeg CLI is the source of truth
+* ASS is written deliberately
+* This package orchestrates, not abstracts
+
+---
+
+# 7. Public API (keep it small)
+
+You already landed on the right surface:
+
+```r
+whisper_to_srt(x, file)
+
+whisper_to_ass(
+  x,
+  file,
+  preset = "shorts",
+  karaoke = FALSE,
+  playres = c(1080, 1080),
+  max_chars_per_line = 22
+)
+
+burn_subtitles(
+  video,
+  subtitles,
+  output,
+  overwrite = TRUE
+)
+```
+
+Everything else stays internal.
+
+---
+
+# 8. Explicit non-goals (write these down)
+
+Put this in the README so you don’t get feature creep:
+
+* ❌ Speech recognition
+* ❌ Full FFmpeg wrapper
+* ❌ Semantic captioning
+* ❌ GUI tools
+* ❌ Auto font installation
+
+---
+
+# 9. Tests you should add immediately
+
+Even a few will pay off:
+
+* ASS includes PlayRes
+* No `\k0` ever emitted
+* Dialogue margins present
+* Line breaks inserted
+* Karaoke off → text still renders
+
+You already found the bugs — lock them out.
+
+---
+
+# 10. The mental model to keep
+
+> **ASS is not forgiving.**
+> If something is missing, libass will quietly render nothing.
+
+Your package’s job is to **never emit broken ASS**.
+
+---
+
+## TL;DR — Tomorrow’s priorities
+
+If you only do five things:
+
+1. Always write `PlayResX/Y`
+2. Clamp karaoke durations ≥ 1
+3. Emit Dialogue margins explicitly
+4. Insert line breaks with `\N`
+5. Ship a `preset = "shorts"`
+
+Everything else is refinement.
+
+You did the hard part tonight by discovering the failure modes.
+Tomorrow is just codifying them cleanly.
+
