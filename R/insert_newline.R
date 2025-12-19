@@ -1,5 +1,7 @@
-# Insert newlines in long strings for caption display
+#' @keywords internal
+#' @noRd
 insert_newline <- function(s, width = 55) {
+  # Insert newlines in long strings for caption display
   if (nchar(s) > width) {
     words <- strsplit(s, " ")[[1]]
     new_s <- ""

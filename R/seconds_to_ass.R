@@ -1,4 +1,5 @@
-
+#' @keywords internal
+#' @noRd
 seconds_to_ass <- function(sec) {
   h <- floor(sec / 3600)
   m <- floor((sec %% 3600) / 60)

@@ -1,3 +1,5 @@
+#' @keywords internal
+#' @noRd
 ass_header <- function() {
   c(
     "[Script Info]",

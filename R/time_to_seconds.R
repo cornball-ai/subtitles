@@ -1,4 +1,5 @@
-# srt file from whisper object
+#' @keywords internal
+#' @noRd
 time_to_seconds <- function(x) {
   # x: "HH:MM:SS.mmm"
   parts <- strsplit(x, "[:.]")[[1]]
