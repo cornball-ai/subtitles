@@ -4,7 +4,14 @@
 \alias{whisper_to_ass}
 \title{Convert Whisper Transcription to Advanced SubStation Alpha Format}
 \usage{
-whisper_to_ass(x, file, karaoke = TRUE)
+whisper_to_ass(
+  x,
+  file,
+  karaoke = TRUE,
+  playres = c(1080, 1080),
+  max_chars_per_line = 22,
+  preset = "shorts"
+)
 }
 \arguments{
 \item{x}{An object of class \code{"whisper_transcription"}.}
@@ -13,6 +20,16 @@ whisper_to_ass(x, file, karaoke = TRUE)
 
 \item{karaoke}{Logical. If \code{TRUE} (default), include word-level timing using
 the \code{tokens} field. If \code{FALSE}, use segment-level timing only.}
+
+\item{playres}{Numeric vector of length 2 specifying PlayResX and PlayResY
+(video resolution). Defaults to \code{c(1080, 1080)} for square videos (e.g., Shorts).}
+
+\item{max_chars_per_line}{Maximum characters per line before wrapping. Default is 22
+(suitable for Shorts). Set to \code{NULL} to disable line breaking.}
+
+\item{preset}{Style preset for subtitle rendering. Options: \code{"shorts"} (default, optimized
+for vertical/square videos with large fonts and thick outlines), \code{"horizontal"} (optimized
+for 16:9 videos with smaller fonts). Set to \code{NULL} to use minimal defaults.}
 }
 \value{
 Invisibly returns the \code{file} path for piping.
@@ -25,8 +42,27 @@ When \code{karaoke = TRUE}, the function uses the \code{tokens} field for word-l
 timing. This creates synchronized highlighting effects. If \code{karaoke = FALSE},
 only segment-level timing from the \code{data} field is used.
 
+\strong{Karaoke guardrails}: When karaoke mode is enabled, the function:
+\itemize{
+\item Validates that the \code{tokens} field exists and has required columns
+\item Filters out punctuation-only tokens for cleaner rendering
+\item Enforces minimum token duration (1 centisecond) to prevent rendering failures
+\item Normalizes spacing between tokens
+\item Provides clear error messages if karaoke requirements aren't met
+}
+
 The ASS format includes styling information in the header (font size, colors,
 positioning, etc.).
+
+The \code{playres} parameter sets the video resolution for subtitle rendering.
+Common values: \code{c(1920, 1080)} for 16:9, \code{c(1080, 1920)} for 9:16 (vertical),
+\code{c(1080, 1080)} for 1:1 (square).
+
+The \code{preset} parameter provides optimized styling configurations:
+\itemize{
+\item \code{"shorts"}: Large fonts (56pt), thick outline (3px), shadow, optimized for vertical/square videos
+\item \code{"horizontal"}: Medium fonts (42pt), thinner outline (2px), optimized for 16:9 landscape videos
+}
 }
 \examples{
 \dontrun{
@@ -35,6 +71,11 @@ positioning, etc.).
 
   # Without karaoke (segment-level only)
   whisper_to_ass(result, "simple.ass", karaoke = FALSE)
+
+  # For 16:9 video with horizontal preset
+  whisper_to_ass(result, "wide.ass",
+                 playres = c(1920, 1080),
+                 preset = "horizontal")
 }
 
 }

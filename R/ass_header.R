@@ -1,16 +1,17 @@
 #' @keywords internal
 #' @noRd
-ass_header <- function() {
+ass_header <- function(playres = c(1080, 1080), preset = "shorts") {
+  style <- get_style_preset(preset)
+  style_line <- format_ass_style(style)
+
   c(
     "[Script Info]",
     "ScriptType: v4.00+",
+    sprintf("PlayResX: %d", playres[1]),
+    sprintf("PlayResY: %d", playres[2]),
     "",
     "[V4+ Styles]",
-    paste(
-      "Style: Default,Inter,42,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,",
-      "0,0,0,0,100,100,0,0,1,2,0,2,20,20,20,1",
-      sep = ""
-    ),
+    style_line,
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"

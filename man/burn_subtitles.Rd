@@ -4,7 +4,14 @@
 \alias{burn_subtitles}
 \title{Burn Subtitles into Video Using FFmpeg}
 \usage{
-burn_subtitles(video, subtitles, output, style = NULL, overwrite = TRUE)
+burn_subtitles(
+  video,
+  subtitles,
+  output,
+  style = NULL,
+  overwrite = TRUE,
+  dry_run = FALSE
+)
 }
 \arguments{
 \item{video}{Path to source video file.}
@@ -18,9 +25,13 @@ Example: \code{"FontSize=36,Outline=2,Shadow=1"}.}
 
 \item{overwrite}{Logical. If \code{TRUE} (default), overwrite output without prompting.
 If \code{FALSE}, refuse to overwrite existing files.}
+
+\item{dry_run}{Logical. If \code{TRUE}, return the FFmpeg command without executing it.
+Useful for debugging. Default is \code{FALSE}.}
 }
 \value{
-Invisibly returns the \code{output} path.
+Invisibly returns the \code{output} path. If \code{dry_run = TRUE}, returns the
+FFmpeg command as a character string.
 }
 \description{
 Invokes FFmpeg to render subtitles into a video file. Supports SRT and ASS formats.

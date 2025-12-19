@@ -6,9 +6,19 @@ tokens_to_karaoke <- function(tokens) {
 
   durations <- seconds_to_cs(secs_to - secs_from)
 
+  # Enforce minimum duration to prevent \k0 (which causes libass to render nothing)
+  durations[durations < 1] <- 1
+
+  # Normalize token spacing (trim and ensure single spaces)
+  token_text <- trimws(tokens$token)
+  token_text <- gsub("\\s+", " ", token_text)
+
+  # Build karaoke string with proper spacing
+  karaoke_parts <- paste0("\\k", durations, token_text)
+
   paste0(
     "{",
-    paste0("\\k", durations, " ", tokens$token, collapse = ""),
+    paste(karaoke_parts, collapse = " "),
     "}"
   )
 }

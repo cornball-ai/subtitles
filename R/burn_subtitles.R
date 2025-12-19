@@ -9,8 +9,11 @@
 #'   Example: `"FontSize=36,Outline=2,Shadow=1"`.
 #' @param overwrite Logical. If `TRUE` (default), overwrite output without prompting.
 #'   If `FALSE`, refuse to overwrite existing files.
+#' @param dry_run Logical. If `TRUE`, return the FFmpeg command without executing it.
+#'   Useful for debugging. Default is `FALSE`.
 #'
-#' @return Invisibly returns the `output` path.
+#' @return Invisibly returns the `output` path. If `dry_run = TRUE`, returns the
+#'   FFmpeg command as a character string.
 #'
 #' @details
 #' This function requires FFmpeg (>= 5.0) with libass support on your system PATH.
@@ -40,14 +43,24 @@
 #' @export
 burn_subtitles <- function(video, subtitles, output,
                            style = NULL,
-                           overwrite = TRUE) {
+                           overwrite = TRUE,
+                           dry_run = FALSE) {
+
+  # Normalize paths
+  video <- normalizePath(video, mustWork = TRUE)
+  subtitles <- normalizePath(subtitles, mustWork = TRUE)
+  output <- normalizePath(output, mustWork = FALSE)
+
+  # Escape paths for FFmpeg (especially important for paths with spaces)
+  subtitles_escaped <- gsub("\\\\", "/", subtitles)
+  subtitles_escaped <- gsub(":", "\\\\:", subtitles_escaped)
 
   vf <- if (is.null(style)) {
-    sprintf("subtitles=%s", subtitles)
+    sprintf("subtitles='%s'", subtitles_escaped)
   } else {
     sprintf(
-      "subtitles=%s:force_style='%s'",
-      subtitles, style
+      "subtitles='%s':force_style='%s'",
+      subtitles_escaped, style
     )
   }
 
@@ -59,7 +72,20 @@ burn_subtitles <- function(video, subtitles, output,
     output
   )
 
-  processx::run("ffmpeg", args)
+  # If dry_run, return the command without executing
+  if (dry_run) {
+    cmd <- paste("ffmpeg", paste(args, collapse = " "))
+    return(cmd)
+  }
+
+  # Run FFmpeg with error handling
+  result <- processx::run("ffmpeg", args, error_on_status = FALSE)
+
+  # Surface stderr if FFmpeg failed
+  if (result$status != 0) {
+    stop("FFmpeg failed with status ", result$status, ":\n", result$stderr, call. = FALSE)
+  }
+
   invisible(output)
 }
 
