@@ -41,10 +41,14 @@
 #' @importFrom processx run
 #'
 #' @export
-burn_subtitles <- function(video, subtitles, output,
-                           style = NULL,
-                           overwrite = TRUE,
-                           dry_run = FALSE) {
+burn_subtitles <- function(
+  video,
+  subtitles,
+  output,
+  style = NULL,
+  overwrite = TRUE,
+  dry_run = FALSE
+) {
 
   # Normalize paths
   video <- normalizePath(video, mustWork = TRUE)
@@ -88,5 +92,4 @@ burn_subtitles <- function(video, subtitles, output,
 
   invisible(output)
 }
-
 

@@ -1,11 +1,14 @@
 #' @keywords internal
 #' @noRd
-ass_header <- function(playres = c(1080, 1080), preset = "shorts") {
-  
+ass_header <- function(
+  playres = c(1080, 1080),
+  preset = "shorts"
+) {
+
   if (!is.numeric(playres) || length(playres) != 2) {
     stop("playres must be a numeric vector of length 2", call. = FALSE)
   }
-  
+
   style <- switch(
     preset,
     "shorts" = paste(
@@ -20,7 +23,7 @@ ass_header <- function(playres = c(1080, 1080), preset = "shorts") {
     ),
     stop("Unknown preset: ", preset, call. = FALSE)
   )
-  
+
   c(
     "[Script Info]",
     "ScriptType: v4.00+",
@@ -34,3 +37,4 @@ ass_header <- function(playres = c(1080, 1080), preset = "shorts") {
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
   )
 }
+

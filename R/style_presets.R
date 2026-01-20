@@ -5,10 +5,10 @@ get_style_preset <- function(preset = "shorts") {
     shorts = list(
       fontname = "Inter",
       fontsize = 56,
-      primary_color = "&H00FFFFFF",    # White
-      secondary_color = "&H000000FF",  # Blue (for karaoke)
-      outline_color = "&H00000000",    # Black
-      back_color = "&H64000000",       # Semi-transparent black
+      primary_color = "&H00FFFFFF", # White
+      secondary_color = "&H000000FF", # Blue (for karaoke)
+      outline_color = "&H00000000", # Black
+      back_color = "&H64000000", # Semi-transparent black
       bold = 0,
       italic = 0,
       underline = 0,
@@ -18,12 +18,12 @@ get_style_preset <- function(preset = "shorts") {
       spacing = 0,
       angle = 0,
       border_style = 1,
-      outline = 3,        # Thick outline for readability
-      shadow = 1,         # Shadow for depth
-      alignment = 2,      # Bottom-center
+      outline = 3, # Thick outline for readability
+      shadow = 1, # Shadow for depth
+      alignment = 2, # Bottom-center
       margin_l = 40,
       margin_r = 40,
-      margin_v = 80,      # Bottom margin
+      margin_v = 80, # Bottom margin
       encoding = 1
     ),
     horizontal = list(
@@ -42,12 +42,12 @@ get_style_preset <- function(preset = "shorts") {
       spacing = 0,
       angle = 0,
       border_style = 1,
-      outline = 2,        # Thinner outline for 16:9
-      shadow = 0,         # No shadow
-      alignment = 2,      # Bottom-center
+      outline = 2, # Thinner outline for 16:9
+      shadow = 0, # No shadow
+      alignment = 2, # Bottom-center
       margin_l = 20,
       margin_r = 20,
-      margin_v = 20,      # Smaller margins
+      margin_v = 20, # Smaller margins
       encoding = 1
     )
   )
@@ -89,3 +89,4 @@ format_ass_style <- function(style) {
     style$encoding
   )
 }
+

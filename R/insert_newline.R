@@ -1,9 +1,12 @@
 #' @keywords internal
 #' @noRd
-insert_newline <- function(s, width = 55) {
+insert_newline <- function(
+  s,
+  width = 55
+) {
   # Insert newlines in long strings for caption display
   if (nchar(s) > width) {
-    words <- strsplit(s, " ")[[1]]
+    words <- strsplit(s, " ") [[1]]
     new_s <- ""
     line_length <- 0
     for (word in words) {

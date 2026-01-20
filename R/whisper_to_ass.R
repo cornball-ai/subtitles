@@ -56,8 +56,14 @@
 #' @seealso [whisper_to_srt()] for simpler SRT format.
 #'
 #' @export
-whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
-                           max_chars_per_line = 22, preset = "shorts") {
+whisper_to_ass <- function(
+  x,
+  file,
+  karaoke = TRUE,
+  playres = c(1080, 1080),
+  max_chars_per_line = 22,
+  preset = "shorts"
+) {
   stopifnot(inherits(x, "whisper_transcription"))
 
   # Validate karaoke requirements
@@ -87,7 +93,7 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
 
     # Filter out punctuation-only tokens for cleaner karaoke
     tokens$token_clean <- trimws(gsub("[[:punct:]]+", "", tokens$token))
-    tokens <- tokens[nchar(tokens$token_clean) > 0, ]
+    tokens <- tokens[nchar(tokens$token_clean) > 0,]
 
     if (nrow(tokens) == 0) {
       stop(
@@ -98,10 +104,10 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
     }
 
     for (seg in unique(tokens$segment)) {
-      t <- tokens[tokens$segment == seg, ]
+      t <- tokens[tokens$segment == seg,]
 
       start <- seconds_to_ass(time_to_seconds(t$token_from[1]))
-      end   <- seconds_to_ass(time_to_seconds(t$token_to[nrow(t)]))
+      end <- seconds_to_ass(time_to_seconds(t$token_to[nrow(t)]))
 
       text <- paste0("{", tokens_to_karaoke(t), "}")
 
@@ -125,7 +131,7 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
 
     for (i in seq_len(nrow(d))) {
       start <- seconds_to_ass(time_to_seconds(d$from[i]))
-      end   <- seconds_to_ass(time_to_seconds(d$to[i]))
+      end <- seconds_to_ass(time_to_seconds(d$to[i]))
 
       text <- trimws(d$text[i])
 
@@ -148,3 +154,4 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
   writeLines(c(ass_header(playres, preset), events), file)
   invisible(file)
 }
+
