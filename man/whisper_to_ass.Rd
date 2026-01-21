@@ -18,20 +18,24 @@ whisper_to_ass(
 
 \item{file}{Path where the ASS file will be written.}
 
-\item{karaoke}{Logical. If `TRUE` (default), include word-level timing using the
-`tokens` field. If `FALSE`, use segment-level timing only.}
+\item{karaoke}{Logical. If `TRUE` (default), include word-level timing using
+the `tokens` field. If `FALSE`, use segment-level timing only.}
 
-\item{playres}{Numeric vector of length 2 specifying PlayResX and PlayResY (video
-resolution). Defaults to `c(1080, 1080)` for square videos (e.g.,
-Shorts).}
+\item{playres}{Numeric vector of length 2 specifying PlayResX and PlayResY
+(video resolution). Defaults to `c(1080, 1080)` for square videos (e.g., Shorts).}
 
-\item{max_chars_per_line}{Maximum characters per line before wrapping. Default is 22 (suitable for
-Shorts). Set to `NULL` to disable line breaking.}
+\item{max_chars_per_line}{Maximum characters per line before wrapping. Default is 22
+(suitable for Shorts). Set to `NULL` to disable line breaking.}
 
-\item{preset}{Style preset for subtitle rendering. Options: `"shorts"` (default,
-optimized for vertical/square videos with large fonts and thick
-outlines), `"horizontal"` (optimized for 16:9 videos with smaller
-fonts). Set to `NULL` to use minimal defaults.}
+\item{preset}{Style preset for subtitle rendering. Options: `"shorts"` (default, optimized
+for vertical/square videos with large fonts and thick outlines), `"horizontal"` (optimized
+for 16:9 videos with smaller fonts). Set to `NULL` to use minimal defaults.}
+}
+\value{
+Invisibly returns the `file` path for piping.
+}
+\description{
+Converts transcription to ASS format with optional word-level karaoke timing.
 }
 \details{
 When `karaoke = TRUE`, the function uses the `tokens` field for word-level
@@ -56,16 +60,6 @@ The `preset` parameter provides optimized styling configurations:
 - `"shorts"`: Large fonts (56pt), thick outline (3px), shadow, optimized for vertical/square videos
 - `"horizontal"`: Medium fonts (42pt), thinner outline (2px), optimized for 16:9 landscape videos
 }
-\value{
-Invisibly returns the `file` path for piping.
-}
-\description{
-Converts transcription to ASS format with optional word-level karaoke
-timing.
-}
-\seealso{
-[whisper_to_srt()] for simpler SRT format.
-}
 \examples{
 \dontrun{
   # With karaoke (word-level timing)
@@ -80,4 +74,7 @@ timing.
                  preset = "horizontal")
 }
 
+}
+\seealso{
+[whisper_to_srt()] for simpler SRT format.
 }

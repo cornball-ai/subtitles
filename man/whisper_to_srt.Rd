@@ -12,13 +12,6 @@ containing `from`, `to`, and `text` columns.}
 
 \item{file}{Path where the SRT file will be written.}
 }
-\details{
-The input must inherit from class `"whisper_transcription"`.
-The `data` field must contain:
-- `from`: Start time as "HH:MM:SS.mmm"
-- `to`: End time as "HH:MM:SS.mmm"
-- `text`: Segment text
-}
 \value{
 Invisibly returns the `file` path for piping.
 }
@@ -26,8 +19,12 @@ Invisibly returns the `file` path for piping.
 Converts a structured transcription object (e.g., from audio.whisper)
 into a SubRip (.srt) subtitle file with numbered segments and timecodes.
 }
-\seealso{
-[whisper_to_ass()] for ASS format with styling support.
+\details{
+The input must inherit from class `"whisper_transcription"`.
+The `data` field must contain:
+- `from`: Start time as "HH:MM:SS.mmm"
+- `to`: End time as "HH:MM:SS.mmm"
+- `text`: Segment text
 }
 \examples{
 \dontrun{
@@ -37,4 +34,7 @@ into a SubRip (.srt) subtitle file with numbered segments and timecodes.
   whisper_to_srt(result, "captions.srt")
 }
 
+}
+\seealso{
+[whisper_to_ass()] for ASS format with styling support.
 }
