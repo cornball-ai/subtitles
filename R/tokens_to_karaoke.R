@@ -13,13 +13,9 @@ tokens_to_karaoke <- function(tokens) {
   token_text <- trimws(tokens$token)
   token_text <- gsub("\\s+", " ", token_text)
 
-  # Build karaoke string with proper spacing
-  karaoke_parts <- paste0("\\k", durations, token_text)
+  # Build karaoke string: {\kDuration}word format
+  karaoke_parts <- paste0("{\\k", durations, "}", token_text)
 
-  paste0(
-    "{",
-    paste(karaoke_parts, collapse = " "),
-    "}"
-  )
+  paste(karaoke_parts, collapse = " ")
 }
 

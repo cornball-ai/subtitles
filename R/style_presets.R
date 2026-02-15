@@ -27,12 +27,12 @@ get_style_preset <- function(preset = "shorts") {
       encoding = 1
     ),
     square = list(
-      fontname = "Inter",
+      fontname = "Roboto",
       fontsize = 48,
-      primary_color = "&H00FFFFFF", # White text
-      secondary_color = "&H000000FF",
-      outline_color = "&H00000000", # Not used with BorderStyle 3
-      back_color = "&H50404040", # Cornball grey (#404040), ~69% opaque
+      primary_color = "&H00FFFFFF", # White text (active word)
+      secondary_color = "&H00808080", # Grey (inactive words, before karaoke fill)
+      outline_color = "&H00404040", # Box fill color with BorderStyle 3
+      back_color = "&H00404040", # Solid dark grey (no transparency)
       bold = 1,
       italic = 0,
       underline = 0,

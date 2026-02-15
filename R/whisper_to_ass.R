@@ -91,7 +91,7 @@ whisper_to_ass <- function(
   if (karaoke) {
     tokens <- x$tokens
 
-    # Filter out punctuation-only tokens for cleaner karaoke
+    # Filter out punctuation-only tokens for cleaner rendering
     tokens$token_clean <- trimws(gsub("[[:punct:]]+", "", tokens$token))
     tokens <- tokens[nchar(tokens$token_clean) > 0,]
 
@@ -103,27 +103,82 @@ whisper_to_ass <- function(
       )
     }
 
+    # Get style preset for base font size
+    style <- get_style_preset(preset)
+    base_fs <- style$fontsize
+
+    # Vary font size based on word length
+    word_fontsize <- function(word, base) {
+      nch <- nchar(word)
+      if (nch <= 2) round(base * 1.6)
+      else if (nch <= 4) round(base * 1.3)
+      else if (nch <= 7) base
+      else round(base * 0.85)
+    }
+
     for (seg in unique(tokens$segment)) {
-      t <- tokens[tokens$segment == seg,]
+      seg_tokens <- tokens[tokens$segment == seg, ]
+      seg_end <- seconds_to_ass(time_to_seconds(
+        seg_tokens$token_to[nrow(seg_tokens)]
+      ))
 
-      start <- seconds_to_ass(time_to_seconds(t$token_from[1]))
-      end <- seconds_to_ass(time_to_seconds(t$token_to[nrow(t)]))
+      # Pre-compute line breaks for the full segment so words
+      # stay in place as new words appear. BorderStyle 3 gives
+      # us the bounding box.
+      words <- toupper(trimws(seg_tokens$token_clean))
+      sizes <- vapply(words, word_fontsize, numeric(1), base = base_fs)
 
-      text <- paste0("{", tokens_to_karaoke(t), "}")
+      # Determine which word starts a new line
+      avail_width <- playres[1] - style$margin_l - style$margin_r
+      line_break_before <- logical(length(words))
+      x_cursor <- 0
+      for (j in seq_along(words)) {
+        word_width <- nchar(words[j]) * sizes[j] * 0.55
+        space_width <- if (j > 1) base_fs * 0.3 else 0
+        if (j > 1 && (x_cursor + space_width + word_width) > avail_width) {
+          line_break_before[j] <- TRUE
+          x_cursor <- word_width
+        } else {
+          x_cursor <- x_cursor + space_width + word_width
+        }
+      }
 
-      # Apply line breaking if requested (convert \n to \N for ASS format)
-      # if (!is.null(max_chars_per_line)) {
-      #   text <- insert_newline(text, width = max_chars_per_line)
-      #   text <- gsub("\n", "\\\\N", text)
-      # }
+      # Compute fixed anchor position (top-left of text block)
+      # Position so that the full segment text ends near the bottom
+      n_lines <- 1 + sum(line_break_before)
+      line_height <- round(max(sizes) * 1.4)
+      anchor_y <- playres[2] - style$margin_v - n_lines * line_height
+      anchor_x <- style$margin_l
 
-      events <- c(
-        events,
-        sprintf(
-          "Dialogue: 0,%s,%s,Default,,40,40,80,,%s",
-          start, end, text
+      # Build accumulating text for each new word
+      for (j in seq_along(words)) {
+        start <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[j]))
+
+        # End when next word appears; last word stays until segment end
+        if (j < length(words)) {
+          end <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[j + 1]))
+        } else {
+          end <- seg_end
+        }
+
+        # Build text with pre-computed line breaks
+        parts <- character(j)
+        for (k in seq_len(j)) {
+          prefix <- if (line_break_before[k]) "\\N" else if (k > 1) " " else ""
+          parts[k] <- sprintf("%s{\\fs%d}%s", prefix, sizes[k], words[k])
+        }
+        # Anchor at fixed position with top-left alignment
+        text <- sprintf("{\\an7\\pos(%d,%d)}%s",
+          anchor_x, anchor_y, paste0(parts, collapse = ""))
+
+        events <- c(
+          events,
+          sprintf(
+            "Dialogue: 0,%s,%s,Default,,0,0,0,,%s",
+            start, end, text
+          )
         )
-      )
+      }
     }
 
   } else {

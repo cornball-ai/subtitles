@@ -17,7 +17,7 @@ ass_header <- function(
       sep = ""
     ),
     "square" = paste(
-      "Style: Default,Inter,48,&H00FFFFFF,&H000000FF,&H00000000,&H50404040,",
+      "Style: Default,Roboto,48,&H00FFFFFF,&H00808080,&H00404040,&H00404040,",
       "1,0,0,0,100,100,0,0,3,12,0,2,30,30,60,1",
       sep = ""
     ),
