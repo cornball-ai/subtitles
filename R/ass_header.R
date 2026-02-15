@@ -16,6 +16,11 @@ ass_header <- function(
       "0,0,0,0,100,100,0,0,1,3,1,2,40,40,80,1",
       sep = ""
     ),
+    "square" = paste(
+      "Style: Default,Inter,48,&H00FFFFFF,&H000000FF,&H00000000,&H50404040,",
+      "1,0,0,0,100,100,0,0,3,12,0,2,30,30,60,1",
+      sep = ""
+    ),
     "horizontal" = paste(
       "Style: Default,Inter,42,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,",
       "0,0,0,0,100,100,0,0,1,2,0,2,20,20,20,1",
