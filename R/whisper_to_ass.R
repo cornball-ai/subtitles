@@ -13,6 +13,9 @@
 #' @param preset Style preset for subtitle rendering. Options: `"shorts"` (default, optimized
 #'   for vertical/square videos with large fonts and thick outlines), `"horizontal"` (optimized
 #'   for 16:9 videos with smaller fonts). Set to `NULL` to use minimal defaults.
+#' @param max_lines Maximum number of subtitle lines on screen at once (default 2).
+#'   Segments that would produce more lines are split into multiple timed events.
+#'   Set to `NULL` to disable splitting.
 #'
 #' @return Invisibly returns the `file` path for piping.
 #'
@@ -62,7 +65,8 @@ whisper_to_ass <- function(
   karaoke = TRUE,
   playres = c(1080, 1080),
   max_chars_per_line = 22,
-  preset = "shorts"
+  preset = "shorts",
+  max_lines = 2
 ) {
   stopifnot(inherits(x, "whisper_transcription"))
 
@@ -143,41 +147,88 @@ whisper_to_ass <- function(
         }
       }
 
-      # Compute fixed anchor position (top-left of text block)
-      # Position so that the full segment text ends near the bottom
+      # Compute line assignments
       n_lines <- 1 + sum(line_break_before)
       line_height <- round(max(sizes) * 1.4)
-      anchor_y <- playres[2] - style$margin_v - n_lines * line_height
       anchor_x <- style$margin_l
 
-      # Build accumulating text for each new word
+      # Assign each word to a line number (1-based)
+      word_line <- integer(length(words))
+      current_line <- 1L
       for (j in seq_along(words)) {
-        start <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[j]))
+        if (line_break_before[j]) current_line <- current_line + 1L
+        word_line[j] <- current_line
+      }
 
-        # End when next word appears; last word stays until segment end
-        if (j < length(words)) {
-          end <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[j + 1]))
-        } else {
-          end <- seg_end
+      # If within max_lines (or max_lines is NULL), render as before
+      if (is.null(max_lines) || n_lines <= max_lines) {
+        anchor_y <- playres[2] - style$margin_v - n_lines * line_height
+
+        for (j in seq_along(words)) {
+          start <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[j]))
+          if (j < length(words)) {
+            end <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[j + 1]))
+          } else {
+            end <- seg_end
+          }
+
+          parts <- character(j)
+          for (k in seq_len(j)) {
+            prefix <- if (line_break_before[k]) "\\N" else if (k > 1) " " else ""
+            parts[k] <- sprintf("%s{\\fs%d}%s", prefix, sizes[k], words[k])
+          }
+          text <- sprintf("{\\an7\\pos(%d,%d)}%s",
+            anchor_x, anchor_y, paste0(parts, collapse = ""))
+
+          events <- c(events,
+            sprintf("Dialogue: 0,%s,%s,Default,,0,0,0,,%s", start, end, text))
         }
+      } else {
+        # Split into chunks of max_lines lines each
+        n_chunks <- ceiling(n_lines / max_lines)
+        for (ci in seq_len(n_chunks)) {
+          line_start <- (ci - 1L) * max_lines + 1L
+          line_end <- min(ci * max_lines, n_lines)
+          display_lines <- line_end - line_start + 1L
 
-        # Build text with pre-computed line breaks
-        parts <- character(j)
-        for (k in seq_len(j)) {
-          prefix <- if (line_break_before[k]) "\\N" else if (k > 1) " " else ""
-          parts[k] <- sprintf("%s{\\fs%d}%s", prefix, sizes[k], words[k])
+          # Find word indices belonging to this chunk's lines
+          chunk_idx <- which(word_line >= line_start & word_line <= line_end)
+          if (length(chunk_idx) == 0) next
+
+          anchor_y <- playres[2] - style$margin_v - display_lines * line_height
+
+          # Chunk timing: first word start to last word end
+          chunk_start_s <- time_to_seconds(seg_tokens$token_from[chunk_idx[1]])
+          chunk_end_s <- time_to_seconds(seg_tokens$token_to[chunk_idx[length(chunk_idx)]])
+          chunk_end_ass <- seconds_to_ass(chunk_end_s)
+
+          # Build accumulating words within this chunk
+          for (jj in seq_along(chunk_idx)) {
+            wi <- chunk_idx[jj]
+            start <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[wi]))
+
+            if (jj < length(chunk_idx)) {
+              end <- seconds_to_ass(time_to_seconds(seg_tokens$token_from[chunk_idx[jj + 1]]))
+            } else {
+              end <- chunk_end_ass
+            }
+
+            # Build text for all words shown so far in this chunk
+            parts <- character(jj)
+            for (kk in seq_len(jj)) {
+              wk <- chunk_idx[kk]
+              # Line break relative to chunk (first word of chunk never breaks)
+              is_break <- kk > 1 && word_line[wk] != word_line[chunk_idx[kk - 1]]
+              prefix <- if (is_break) "\\N" else if (kk > 1) " " else ""
+              parts[kk] <- sprintf("%s{\\fs%d}%s", prefix, sizes[wk], words[wk])
+            }
+            text <- sprintf("{\\an7\\pos(%d,%d)}%s",
+              anchor_x, anchor_y, paste0(parts, collapse = ""))
+
+            events <- c(events,
+              sprintf("Dialogue: 0,%s,%s,Default,,0,0,0,,%s", start, end, text))
+          }
         }
-        # Anchor at fixed position with top-left alignment
-        text <- sprintf("{\\an7\\pos(%d,%d)}%s",
-          anchor_x, anchor_y, paste0(parts, collapse = ""))
-
-        events <- c(
-          events,
-          sprintf(
-            "Dialogue: 0,%s,%s,Default,,0,0,0,,%s",
-            start, end, text
-          )
-        )
       }
     }
 
@@ -185,24 +236,48 @@ whisper_to_ass <- function(
     d <- x$data
 
     for (i in seq_len(nrow(d))) {
-      start <- seconds_to_ass(time_to_seconds(d$from[i]))
-      end <- seconds_to_ass(time_to_seconds(d$to[i]))
+      seg_start_s <- time_to_seconds(d$from[i])
+      seg_end_s <- time_to_seconds(d$to[i])
 
       text <- trimws(d$text[i])
 
-      # Apply line breaking if requested (convert \n to \N for ASS format)
+      # Apply line breaking if requested
       if (!is.null(max_chars_per_line)) {
         text <- insert_newline(text, width = max_chars_per_line)
-        text <- gsub("\n", "\\\\N", text)
       }
 
-      events <- c(
-        events,
-        sprintf(
-          "Dialogue: 0,%s,%s,Default,,40,40,80,,%s",
-          start, end, text
+      # Split into lines and chunk by max_lines
+      text_lines <- strsplit(text, "\n")[[1]]
+
+      if (!is.null(max_lines) && length(text_lines) > max_lines) {
+        # Split into chunks of max_lines lines each
+        n_chunks <- ceiling(length(text_lines) / max_lines)
+        chunk_dur <- (seg_end_s - seg_start_s) / n_chunks
+
+        for (ci in seq_len(n_chunks)) {
+          idx_start <- (ci - 1L) * max_lines + 1L
+          idx_end <- min(ci * max_lines, length(text_lines))
+          chunk_text <- paste(text_lines[idx_start:idx_end], collapse = "\\N")
+
+          cs <- seconds_to_ass(seg_start_s + (ci - 1) * chunk_dur)
+          ce <- seconds_to_ass(seg_start_s + ci * chunk_dur)
+
+          events <- c(
+            events,
+            sprintf("Dialogue: 0,%s,%s,Default,,40,40,80,,%s", cs, ce, chunk_text)
+          )
+        }
+      } else {
+        # Fits within max_lines — single event
+        ass_text <- gsub("\n", "\\\\N", text)
+        start <- seconds_to_ass(seg_start_s)
+        end <- seconds_to_ass(seg_end_s)
+
+        events <- c(
+          events,
+          sprintf("Dialogue: 0,%s,%s,Default,,40,40,80,,%s", start, end, ass_text)
         )
-      )
+      }
     }
   }
 
