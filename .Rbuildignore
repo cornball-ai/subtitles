@@ -4,6 +4,7 @@
 ^\.git$
 ^\.gitignore$
 ^CLAUDE\.md$
+^\.github$
 ^\.Rhistory$
 ^\.RData$
 ^cran-comments\.md$
