@@ -70,12 +70,31 @@ whisper_to_ass <- function(
 ) {
   stopifnot(inherits(x, "whisper_transcription"))
 
+  # Build tokens from words if needed
+  if (karaoke && (is.null(x$tokens) || !is.data.frame(x$tokens))) {
+    if (!is.null(x$words) && is.data.frame(x$words) && nrow(x$words) > 0) {
+      # words_to_tokens needs segments with start/end columns
+      segs <- if (!is.null(x$segments)) {
+        x$segments
+      } else if (!is.null(x$data)) {
+        # whisper_transcription uses from/to; rename for words_to_tokens
+        s <- x$data
+        if ("from" %in% names(s)) s$start <- time_to_seconds(s$from)
+        if ("to" %in% names(s)) s$end <- time_to_seconds(s$to)
+        s
+      }
+      if (!is.null(segs) && nrow(segs) > 0) {
+        x$tokens <- words_to_tokens(x$words, segs)
+      }
+    }
+  }
+
   # Validate karaoke requirements
   if (karaoke) {
     if (is.null(x$tokens) || !is.data.frame(x$tokens)) {
       stop(
-        "karaoke = TRUE requires the 'tokens' field in the transcription object.\n",
-        "Either set karaoke = FALSE or ensure your transcription includes token-level timing.",
+        "karaoke = TRUE requires 'tokens' or 'words' field in the transcription object.\n",
+        "Either set karaoke = FALSE or ensure your transcription includes word-level timing.",
         call. = FALSE
       )
     }
