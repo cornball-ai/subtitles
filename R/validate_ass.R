@@ -17,7 +17,7 @@
 #' **Warnings (will continue):**
 #' - Missing PlayResX or PlayResY (causes off-screen rendering)
 #' - No Dialogue lines found (nothing to render)
-#' - Zero-length karaoke tags (`\k0`) present (causes silent failures)
+#' - Zero-length karaoke tags (backslash-k0) present (causes silent failures)
 #' - Missing or zero margins in Dialogue lines (may be covered by UI)
 #' - Missing or invalid Style definition
 #'
