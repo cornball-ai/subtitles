@@ -16,6 +16,6 @@ tokens_to_karaoke <- function(tokens) {
   # Build karaoke string: {\kDuration}word format
   karaoke_parts <- paste0("{\\k", durations, "}", token_text)
 
-  paste(karaoke_parts, collapse = " ")
+  trimws(paste(karaoke_parts, collapse = " "))
 }
 

@@ -51,5 +51,5 @@ tokens <- data.frame(
 result <- subtitles:::tokens_to_karaoke(tokens)
 expect_true(is.character(result))
 expect_true(grepl("^\\{", result))
-expect_true(grepl("\\}$", result))
+expect_true(grepl("world$", result))  # ends with last word, not }
 expect_true(grepl("\\\\k", result))

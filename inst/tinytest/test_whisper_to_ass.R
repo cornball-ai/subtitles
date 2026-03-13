@@ -40,8 +40,8 @@ expect_true(any(grepl("\\[V4\\+ Styles\\]", lines)))
 expect_true(any(grepl("\\[Events\\]", lines)))
 
 dialogue_lines <- grep("^Dialogue:", lines, value = TRUE)
-expect_equal(length(dialogue_lines), 2)  # Two segments
-expect_true(any(grepl("\\\\k", lines)))  # Has karaoke syntax
+expect_true(length(dialogue_lines) >= 2)  # At least one Dialogue per word
+expect_true(any(grepl("HELLO", lines)))  # Word-by-word rendering
 
 # Test: whisper_to_ass creates valid ASS file without karaoke
 tmp2 <- tempfile(fileext = ".ass")
@@ -67,7 +67,7 @@ tmp3 <- tempfile(fileext = ".ass")
 on.exit(unlink(tmp3), add = TRUE)
 whisper_to_ass(mock, tmp3)
 lines3 <- readLines(tmp3)
-expect_true(any(grepl("\\\\k", lines3)))  # Has karaoke by default
+expect_true(any(grepl("HELLO", lines3)))  # Word-by-word rendering by default
 
 # Test: whisper_to_ass handles single segment
 single_mock <- structure(

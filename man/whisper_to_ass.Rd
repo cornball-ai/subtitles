@@ -3,14 +3,8 @@
 \alias{whisper_to_ass}
 \title{Convert Whisper Transcription to Advanced SubStation Alpha Format}
 \usage{
-whisper_to_ass(
-  x,
-  file,
-  karaoke = TRUE,
-  playres = c(1080, 1080),
-  max_chars_per_line = 22,
-  preset = "shorts"
-)
+whisper_to_ass(x, file, karaoke = TRUE, playres = c(1080, 1080),
+               max_chars_per_line = 22, preset = "shorts", max_lines = 2)
 }
 \arguments{
 \item{x}{An object of class `"whisper_transcription"`.}
@@ -29,6 +23,10 @@ the `tokens` field. If `FALSE`, use segment-level timing only.}
 \item{preset}{Style preset for subtitle rendering. Options: `"shorts"` (default, optimized
 for vertical/square videos with large fonts and thick outlines), `"horizontal"` (optimized
 for 16:9 videos with smaller fonts). Set to `NULL` to use minimal defaults.}
+
+\item{max_lines}{Maximum number of subtitle lines on screen at once (default 2).
+Segments that would produce more lines are split into multiple timed events.
+Set to `NULL` to disable splitting.}
 }
 \value{
 Invisibly returns the `file` path for piping.

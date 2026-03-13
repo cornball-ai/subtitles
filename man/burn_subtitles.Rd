@@ -3,14 +3,8 @@
 \alias{burn_subtitles}
 \title{Burn Subtitles into Video Using FFmpeg}
 \usage{
-burn_subtitles(
-  video,
-  subtitles,
-  output,
-  style = NULL,
-  overwrite = TRUE,
-  dry_run = FALSE
-)
+burn_subtitles(video, subtitles, output, style = NULL, overwrite = TRUE,
+               dry_run = FALSE)
 }
 \arguments{
 \item{video}{Path to source video file.}
