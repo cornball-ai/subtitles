@@ -68,6 +68,7 @@ whisper_to_ass <- function(
   preset = "shorts",
   max_lines = 2
 ) {
+  .sidecar_arm(environment(), "file")
   stopifnot(inherits(x, "whisper_transcription"))
 
   # Build tokens from words if needed

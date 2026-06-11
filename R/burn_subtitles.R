@@ -49,6 +49,7 @@ burn_subtitles <- function(
   overwrite = TRUE,
   dry_run = FALSE
 ) {
+  .sidecar_arm(environment())
 
   # Normalize paths
   video <- normalizePath(video, mustWork = TRUE)

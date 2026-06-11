@@ -11,6 +11,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 SystemRequirements: ffmpeg (>= 5.0), libass
 Imports:
+    jsonlite,
     processx
 Suggests:
     audio.whisper,
