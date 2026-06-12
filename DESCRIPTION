@@ -1,5 +1,5 @@
 Package: subtitles
-Version: 0.1.0
+Version: 0.1.0.1
 Title: Generate and Render Timed Subtitles Using FFmpeg
 Description: Tools for generating standard subtitle files (SRT, ASS)
     from structured transcription outputs and rendering them into video
@@ -11,6 +11,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 SystemRequirements: ffmpeg (>= 5.0), libass
 Imports:
+    jsonlite,
     processx
 Suggests:
     audio.whisper,
