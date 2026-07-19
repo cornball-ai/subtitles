@@ -1,42 +1,32 @@
-# subtitles 0.1.0
+# subtitles 0.1.1
 
 Initial CRAN release.
 
 ## Features
 
-- `whisper_to_srt()`: Convert Whisper transcription to SubRip (.srt) format
-- `whisper_to_ass()`: Convert to Advanced SubStation Alpha (.ass) format with optional word-level karaoke timing
-- `burn_subtitles()`: Render subtitles into video files using FFmpeg
+- `whisper_to_srt()`: Convert Whisper-style transcriptions to SubRip (.srt)
+- `whisper_to_ass()`: Convert to Advanced SubStation Alpha (.ass), with
+  word-by-word caption events (`karaoke = TRUE`), per-word font sizing, and
+  pixel-width line breaking; segments chunked by `max_lines`
+- `words_to_tokens()`: Build token-level timing from a word-level data frame;
+  applied automatically by `whisper_to_ass()` when `tokens` is missing
+- `burn_subtitles()`: Render subtitles into video via FFmpeg, with
+  `force_style` overrides and a `dry_run` mode
+- `validate_ass()`: Lint ASS files for common libass rendering hazards
+  (missing PlayRes, zero-length `\k` tags, margin issues)
 
-## Critical Fixes
+## Styling
 
-- **PlayResX/PlayResY always emitted**: ASS files now always include video resolution to prevent off-screen rendering
-- **Zero-length karaoke protection**: Minimum duration of 1cs enforced to prevent silent libass failures
-- **Explicit dialogue margins**: Margins now set in Dialogue lines (40,40,80) to prevent UI coverage in Shorts
-- **Safe path handling**: FFmpeg paths now normalized and escaped, with proper error surfacing
+- Style presets: `"shorts"` (large bottom-anchored captions for vertical
+  video), `"square"` (Instagram-style opaque grey box), `"horizontal"` (16:9)
+- `playres` parameter for 16:9, 9:16, and 1:1 canvases; `PlayResX`/`PlayResY`
+  always emitted
+- Explicit dialogue margins and `\N` line breaks (no reliance on libass
+  auto-wrap)
 
-## Enhancements
+## Call-record sidecars
 
-- **Style presets**: `preset` parameter with optimized configurations for different video formats:
-  - `"shorts"` (default): Large fonts (56pt), thick outline (3px), shadow - optimized for vertical/square videos
-  - `"horizontal"`: Medium fonts (42pt), thinner outline (2px) - optimized for 16:9 landscape
-- **Karaoke guardrails**: When karaoke mode enabled:
-  - Validates tokens field exists with required columns
-  - Filters punctuation-only tokens automatically
-  - Enforces minimum duration and normalizes spacing
-  - Clear, actionable error messages when requirements not met
-- **ASS validation**: New `validate_ass()` function for debugging subtitle files before rendering:
-  - Checks for missing PlayResX/PlayResY
-  - Detects zero-length karaoke tags (`\k0`)
-  - Validates margins and style definitions
-  - Warns about common rendering issues
-- **Line breaking**: Automatic text wrapping with `max_chars_per_line` parameter (default 22 for Shorts)
-- **PlayRes customization**: `playres` parameter for different video aspect ratios (16:9, 9:16, 1:1)
-- **Dry run mode**: `dry_run` parameter in `burn_subtitles()` for debugging FFmpeg commands
-
-## Design principles
-
-- CLI-first: FFmpeg is the authoritative subtitle rendering engine
-- Transparent: FFmpeg arguments and errors surface directly
-- Artifact-focused: Subtitle files (.srt, .ass) are first-class outputs
-- Minimal scope: Does not perform speech recognition or video editing
+- Every file the package writes gets a JSON record at `<output>.json`: the
+  resolved request plus a `media` block describing the delivered file (event
+  count and time span for subtitles; fps, dimensions, and duration for
+  video). Disable with `options(subtitles.sidecar = FALSE)`.

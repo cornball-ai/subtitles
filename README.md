@@ -35,7 +35,7 @@ This package is available on GitHub (and later on CRAN):
 install.packages("remotes")
 
 # install subtitles from GitHub
-remotes::install_github("yourusername/subtitles")
+remotes::install_github("cornball-ai/subtitles")
 ```
 
 ---
@@ -129,6 +129,12 @@ Invokes the FFmpeg CLI to render subtitles into a video.
 * `subtitles`: Path to `.srt` or `.ass` subtitle file.
 * `output`: Path where the subtitled video will be saved.
 * `style`: Optional ASS style overrides (passed to FFmpeg’s filter).
+
+---
+
+### Call-record sidecars
+
+Every file these functions write gets a JSON record at `<output>.json`: the resolved call (defaults filled in) plus a `media` block describing the delivered file (event count and time span for subtitles; fps, dimensions, and duration for video). Downstream tooling can lift these records into edit metadata. Disable with `options(subtitles.sidecar = FALSE)`.
 
 ---
 
