@@ -8,3 +8,6 @@
 ^\.Rhistory$
 ^\.RData$
 ^cran-comments\.md$
+^\.claude$
+^fyi\.md$
+^man-md$

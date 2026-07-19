@@ -1,12 +1,15 @@
 Package: subtitles
 Version: 0.1.0.1
-Title: Generate and Render Timed Subtitles Using FFmpeg
+Title: Generate and Render Timed Subtitles Using 'FFmpeg'
 Description: Tools for generating standard subtitle files (SRT, ASS)
     from structured transcription outputs and rendering them into video
-    files using the FFmpeg command-line interface.
-Authors@R: person("Troy", "Hernandez",
-    email = "troy@cornball.ai",
-    role = c("aut", "cre"))
+    files using the 'FFmpeg' command-line interface.
+Authors@R: c(
+    person("Troy", "Hernandez",
+        email = "troy@cornball.ai",
+        role = c("aut", "cre"),
+        comment = c(ORCID = "0009-0005-4248-604X")),
+    person("cornball.ai", role = "cph"))
 License: MIT + file LICENSE
 Encoding: UTF-8
 SystemRequirements: ffmpeg (>= 5.0), libass
@@ -14,6 +17,5 @@ Imports:
     jsonlite,
     processx
 Suggests:
-    audio.whisper,
     tinytest
 RoxygenNote: 7.3.3
