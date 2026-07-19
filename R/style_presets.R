@@ -8,7 +8,7 @@ get_style_preset <- function(preset = "shorts") {
       primary_color = "&H00FFFFFF", # White
       secondary_color = "&H000000FF", # Blue (for karaoke)
       outline_color = "&H00000000", # Black
-      back_color = "&H64000000", # Semi-transparent black
+      back_color = "&H78000000", # Semi-transparent black
       bold = 0,
       italic = 0,
       underline = 0,
@@ -76,9 +76,10 @@ get_style_preset <- function(preset = "shorts") {
     )
   )
 
-  if (is.null(preset) || !preset %in% names(presets)) {
-    # Default to shorts if unknown preset
-    preset <- "shorts"
+  if (!is.character(preset) || length(preset) != 1 ||
+      !preset %in% names(presets)) {
+    stop("Unknown preset. Must be one of: ",
+         paste(names(presets), collapse = ", "), call. = FALSE)
   }
 
   presets[[preset]]

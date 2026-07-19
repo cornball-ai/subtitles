@@ -16,7 +16,7 @@
 #'   FFmpeg command as a character string. On a real run a JSON call record
 #'   is also written at `<output>.json` alongside the video, holding the
 #'   resolved arguments and facts about the produced file (fps, dimensions,
-#'   duration).
+#'   duration). Disable the sidecar with `options(subtitles.sidecar = FALSE)`.
 #'
 #' @details
 #' This function requires FFmpeg (>= 5.0) with libass support on your system PATH.
@@ -62,6 +62,8 @@ burn_subtitles <- function(
   # Escape paths for FFmpeg (especially important for paths with spaces)
   subtitles_escaped <- gsub("\\\\", "/", subtitles)
   subtitles_escaped <- gsub(":", "\\\\:", subtitles_escaped)
+  # A bare ' ends the filter's quoted string: close, escape the quote, reopen
+  subtitles_escaped <- gsub("'", "'\\\\''", subtitles_escaped)
 
   vf <- if (is.null(style)) {
     sprintf("subtitles='%s'", subtitles_escaped)

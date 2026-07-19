@@ -10,7 +10,7 @@
 #' @return Invisibly returns the `file` path for piping. A JSON call record
 #'   is also written at `<file>.json` alongside the output, holding the
 #'   resolved arguments and facts about the produced file (event count, time
-#'   span).
+#'   span). Disable the sidecar with `options(subtitles.sidecar = FALSE)`.
 #'
 #' @details
 #' The input must inherit from class `"whisper_transcription"`.

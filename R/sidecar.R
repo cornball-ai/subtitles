@@ -14,7 +14,11 @@
 # paths and cache hits write nothing). One line at the top of a public
 # generation function:  .sidecar_arm(environment())  -- use the output_arg
 # name of the function's output-path argument ("output", "file", ...).
+# Users opt out with options(subtitles.sidecar = FALSE).
 .sidecar_arm <- function(env, output_arg = "output") {
+  if (!isTRUE(getOption("subtitles.sidecar", TRUE))) {
+    return(invisible(NULL))
+  }
   fn_call <- sys.call(-1)
   fn <- if (is.null(fn_call)) "unknown" else deparse(fn_call[[1]])
   # do.call() splices the closure itself into the call; a multi-line deparse
