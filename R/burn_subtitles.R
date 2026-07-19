@@ -13,7 +13,10 @@
 #'   Useful for debugging. Default is `FALSE`.
 #'
 #' @return Invisibly returns the `output` path. If `dry_run = TRUE`, returns the
-#'   FFmpeg command as a character string.
+#'   FFmpeg command as a character string. On a real run a JSON call record
+#'   is also written at `<output>.json` alongside the video, holding the
+#'   resolved arguments and facts about the produced file (fps, dimensions,
+#'   duration).
 #'
 #' @details
 #' This function requires FFmpeg (>= 5.0) with libass support on your system PATH.

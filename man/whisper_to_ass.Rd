@@ -29,7 +29,10 @@ Segments that would produce more lines are split into multiple timed events.
 Set to `NULL` to disable splitting.}
 }
 \value{
-Invisibly returns the `file` path for piping.
+Invisibly returns the `file` path for piping. A JSON call record
+  is also written at `<file>.json` alongside the output, holding the
+  resolved arguments and facts about the produced file (event count, time
+  span).
 }
 \description{
 Converts transcription to ASS format with optional word-level karaoke timing.
