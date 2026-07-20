@@ -29,13 +29,19 @@ The `data` field must contain:
 - `text`: Segment text
 }
 \examples{
-\dontrun{
-  # 'result' is a "whisper_transcription" object, e.g. from the
-  # audio.whisper package (https://github.com/bnosac/audio.whisper):
-  #   model <- audio.whisper::whisper("base")
-  #   result <- predict(model, "audio.wav", language = "en")
-  whisper_to_srt(result, "captions.srt")
-}
+# Toy transcription object; real ones come from speech-to-text tooling
+# such as the audio.whisper package
+x <- structure(
+  list(data = data.frame(
+    from = c("00:00:00.000", "00:00:02.500"),
+    to = c("00:00:02.500", "00:00:05.000"),
+    text = c("Hello world", "Goodbye"))),
+  class = "whisper_transcription")
+
+f <- tempfile(fileext = ".srt")
+whisper_to_srt(x, f)
+readLines(f)
+unlink(c(f, paste0(f, ".json")))
 
 }
 \seealso{
