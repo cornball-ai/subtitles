@@ -66,18 +66,32 @@ The `preset` parameter provides optimized styling configurations:
 - `"horizontal"`: Medium fonts (42pt), thinner outline (2px), optimized for 16:9 landscape videos
 }
 \examples{
-\dontrun{
-  # With karaoke (word-level timing)
-  whisper_to_ass(result, "karaoke.ass", karaoke = TRUE)
+# Toy transcription object; real ones come from speech-to-text tooling
+x <- structure(
+  list(
+    data = data.frame(
+      from = c("00:00:01.000", "00:00:05.000"),
+      to = c("00:00:05.000", "00:00:10.000"),
+      text = c("Hello world", "This is a test")),
+    tokens = data.frame(
+      segment = c(1, 1, 2, 2, 2, 2),
+      token = c("Hello", "world", "This", "is", "a", "test"),
+      token_from = c("00:00:01.000", "00:00:02.000", "00:00:05.000",
+                     "00:00:06.000", "00:00:07.000", "00:00:08.000"),
+      token_to = c("00:00:02.000", "00:00:05.000", "00:00:06.000",
+                   "00:00:07.000", "00:00:08.000", "00:00:10.000"))),
+  class = "whisper_transcription")
 
-  # Without karaoke (segment-level only)
-  whisper_to_ass(result, "simple.ass", karaoke = FALSE)
+# With karaoke (word-by-word captions)
+f <- tempfile(fileext = ".ass")
+whisper_to_ass(x, f, karaoke = TRUE)
 
-  # For 16:9 video with horizontal preset
-  whisper_to_ass(result, "wide.ass",
-                 playres = c(1920, 1080),
-                 preset = "horizontal")
-}
+# Segment-level only, 16:9 canvas with horizontal preset
+f2 <- tempfile(fileext = ".ass")
+whisper_to_ass(x, f2, karaoke = FALSE,
+               playres = c(1920, 1080), preset = "horizontal")
+
+unlink(c(f, f2, paste0(c(f, f2), ".json")))
 
 }
 \seealso{

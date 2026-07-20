@@ -30,17 +30,18 @@ This function checks for common ASS file issues:
 - Missing or invalid Style definition
 
 Use this function to debug ASS files that aren't rendering as expected.
+Per-check progress is reported via `message()` and can be silenced with
+`suppressMessages()`.
 }
 \examples{
-\dontrun{
-  # Create an ASS file
-  whisper_to_ass(result, "test.ass")
+x <- structure(
+  list(data = data.frame(
+    from = "00:00:01.000", to = "00:00:03.000", text = "Hello world")),
+  class = "whisper_transcription")
+f <- tempfile(fileext = ".ass")
+whisper_to_ass(x, f, karaoke = FALSE)
 
-  # Validate it before burning
-  validate_ass("test.ass")
-
-  # If validation passes, burn subtitles
-  burn_subtitles("video.mp4", "test.ass", "output.mp4")
-}
+validate_ass(f)
+unlink(c(f, paste0(f, ".json")))
 
 }

@@ -22,13 +22,11 @@ Converts a data frame of word timestamps (as returned by whisper with
 [whisper_to_ass()] for karaoke rendering.
 }
 \examples{
-\dontrun{
-  result <- whisper::transcribe(file, word_timestamps = TRUE)
-  tokens <- words_to_tokens(result$words, result$segments)
-  obj <- structure(
-    list(data = ..., text = result$text, tokens = tokens),
-    class = "whisper_transcription"
-  )
-}
+words <- data.frame(
+  word = c("Hello", "world"),
+  start = c(0.0, 0.6),
+  end = c(0.5, 1.2))
+segments <- data.frame(start = 0, end = 1.2, text = "Hello world")
+words_to_tokens(words, segments)
 
 }
