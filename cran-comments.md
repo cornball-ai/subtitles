@@ -4,6 +4,7 @@
 
 * Local: Ubuntu 24.04.4 LTS, R 4.6.0
 * GitHub Actions (r-ci): ubuntu-latest, macos-latest
+* win-builder: R-devel and R-release
 
 ## R CMD check results
 
@@ -23,9 +24,10 @@ bundle or attempt to install FFmpeg. Invocations go through
 
 ### Examples
 
-All examples are wrapped in `\dontrun{}` because they require an external
-FFmpeg binary on the PATH and transcription objects produced by external
-speech-to-text tooling.
+Examples run on small toy transcription objects, write to `tempfile()`, and
+clean up everything they create (including the JSON sidecars). Only
+`burn_subtitles()`'s example is wrapped in `\dontrun{}`, because it requires
+an external FFmpeg binary and a real video file.
 
 ### Tests
 

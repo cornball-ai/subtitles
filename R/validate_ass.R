@@ -22,18 +22,19 @@
 #' - Missing or invalid Style definition
 #'
 #' Use this function to debug ASS files that aren't rendering as expected.
+#' Per-check progress is reported via `message()` and can be silenced with
+#' `suppressMessages()`.
 #'
 #' @examples
-#' \dontrun{
-#'   # Create an ASS file
-#'   whisper_to_ass(result, "test.ass")
+#' x <- structure(
+#'   list(data = data.frame(
+#'     from = "00:00:01.000", to = "00:00:03.000", text = "Hello world")),
+#'   class = "whisper_transcription")
+#' f <- tempfile(fileext = ".ass")
+#' whisper_to_ass(x, f, karaoke = FALSE)
 #'
-#'   # Validate it before burning
-#'   validate_ass("test.ass")
-#'
-#'   # If validation passes, burn subtitles
-#'   burn_subtitles("video.mp4", "test.ass", "output.mp4")
-#' }
+#' validate_ass(f)
+#' unlink(c(f, paste0(f, ".json")))
 #'
 #' @export
 validate_ass <- function(file) {
@@ -51,7 +52,7 @@ validate_ass <- function(file) {
     )
 
     has_warnings <- FALSE
-    cat("Validating ASS file:", file, "\n\n")
+    message("Validating ASS file: ", file, "\n")
 
     # Check 1: PlayResX and PlayResY
     playres_x <- any(grepl("^PlayResX:", lines, ignore.case = TRUE))
@@ -63,7 +64,7 @@ validate_ass <- function(file) {
                 call. = FALSE, immediate. = TRUE)
         has_warnings <- TRUE
     } else {
-        cat("\u2713 PlayResX and PlayResY present\n")
+        message("\u2713 PlayResX and PlayResY present")
     }
 
     # Check 2: At least one Dialogue line
@@ -74,7 +75,7 @@ validate_ass <- function(file) {
                 call. = FALSE, immediate. = TRUE)
         has_warnings <- TRUE
     } else {
-        cat("\u2713 Found", length(dialogue_lines), "Dialogue line(s)\n")
+        message("\u2713 Found ", length(dialogue_lines), " Dialogue line(s)")
     }
 
     # Check 3: No \k0 (zero-length karaoke)
@@ -86,7 +87,7 @@ validate_ass <- function(file) {
                 call. = FALSE, immediate. = TRUE)
         has_warnings <- TRUE
     } else if (any(grepl("\\\\k[0-9]", lines))) {
-        cat("\u2713 No zero-length karaoke tags (\\k0) found\n")
+        message("\u2713 No zero-length karaoke tags (\\k0) found")
     }
 
     # Check 4: Margins in Dialogue lines
@@ -110,7 +111,7 @@ validate_ass <- function(file) {
                     call. = FALSE, immediate. = TRUE)
             has_warnings <- TRUE
         } else {
-            cat("\u2713 Dialogue lines have non-zero margins\n")
+            message("\u2713 Dialogue lines have non-zero margins")
         }
     }
 
@@ -122,17 +123,16 @@ validate_ass <- function(file) {
                 call. = FALSE, immediate. = TRUE)
         has_warnings <- TRUE
     } else {
-        cat("\u2713 Found", length(style_lines), "Style definition(s)\n")
+        message("\u2713 Found ", length(style_lines), " Style definition(s)")
     }
 
     # Summary
-    cat("\n")
     if (has_warnings) {
-        cat("Validation completed WITH WARNINGS.\n")
-        cat("The file may not render correctly. Review warnings above.\n")
+        message("\nValidation completed WITH WARNINGS.\n",
+                "The file may not render correctly. Review warnings above.")
         invisible(FALSE)
     } else {
-        cat("Validation PASSED. File looks good!\n")
+        message("\nValidation PASSED. File looks good.")
         invisible(TRUE)
     }
 }

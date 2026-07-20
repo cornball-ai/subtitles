@@ -28,7 +28,7 @@ ffmpeg -version
 
 ## Installation
 
-This package is available on GitHub (and later on CRAN):
+This package is available on GitHub:
 
 ```r
 # install remotes if you don’t have it
