@@ -15,7 +15,7 @@ containing `from`, `to`, and `text` columns.}
 Invisibly returns the `file` path for piping. A JSON call record
   is also written at `<file>.json` alongside the output, holding the
   resolved arguments and facts about the produced file (event count, time
-  span).
+  span). Disable the sidecar with `options(subtitles.sidecar = FALSE)`.
 }
 \description{
 Converts a structured transcription object (e.g., from audio.whisper)

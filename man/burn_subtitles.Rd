@@ -27,7 +27,7 @@ Invisibly returns the `output` path. If `dry_run = TRUE`, returns the
   FFmpeg command as a character string. On a real run a JSON call record
   is also written at `<output>.json` alongside the video, holding the
   resolved arguments and facts about the produced file (fps, dimensions,
-  duration).
+  duration). Disable the sidecar with `options(subtitles.sidecar = FALSE)`.
 }
 \description{
 Invokes FFmpeg to render subtitles into a video file. Supports SRT and ASS formats.

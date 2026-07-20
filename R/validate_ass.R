@@ -37,103 +37,102 @@
 #'
 #' @export
 validate_ass <- function(file) {
-  # Fatal: file must exist
-  if (!file.exists(file)) {
-    stop("File not found: ", file, call. = FALSE)
-  }
-
-  # Read file
-  lines <- tryCatch(
-    readLines(file, warn = FALSE),
-    error = function(e) {
-      stop("Cannot read file: ", file, "\n", e$message, call. = FALSE)
-    }
-  )
-
-  has_warnings <- FALSE
-  cat("Validating ASS file:", file, "\n\n")
-
-  # Check 1: PlayResX and PlayResY
-  playres_x <- any(grepl("^PlayResX:", lines, ignore.case = TRUE))
-  playres_y <- any(grepl("^PlayResY:", lines, ignore.case = TRUE))
-
-  if (!playres_x || !playres_y) {
-    warning("Missing PlayResX or PlayResY in [Script Info] section.\n",
-      "This can cause subtitles to render off-screen.",
-      call. = FALSE, immediate. = TRUE)
-    has_warnings <- TRUE
-  } else {
-    cat("\u2713 PlayResX and PlayResY present\n")
-  }
-
-  # Check 2: At least one Dialogue line
-  dialogue_lines <- grep("^Dialogue:", lines, value = TRUE)
-  if (length(dialogue_lines) == 0) {
-    warning("No Dialogue lines found in file.\n",
-      "The subtitle file will render nothing.",
-      call. = FALSE, immediate. = TRUE)
-    has_warnings <- TRUE
-  } else {
-    cat("\u2713 Found", length(dialogue_lines), "Dialogue line(s)\n")
-  }
-
-  # Check 3: No \k0 (zero-length karaoke)
-  k0_matches <- grep("\\\\k0(?![0-9])", lines, perl = TRUE, value = TRUE)
-  if (length(k0_matches) > 0) {
-    warning("Found ", length(k0_matches), " line(s) with \\k0 tags.\n",
-      "Zero-length karaoke tags cause libass to render nothing.\n",
-      "This is likely a bug in karaoke generation.",
-      call. = FALSE, immediate. = TRUE)
-    has_warnings <- TRUE
-  } else if (any(grepl("\\\\k[0-9]", lines))) {
-    cat("\u2713 No zero-length karaoke tags (\\k0) found\n")
-  }
-
-  # Check 4: Margins in Dialogue lines
-  if (length(dialogue_lines) > 0) {
-    # Parse margins from Dialogue lines
-    # Format: Dialogue: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
-    zero_margins <- 0
-    for (dl in dialogue_lines) {
-      parts <- strsplit(dl, ",") [[1]]
-      if (length(parts) >= 9) {
-        margins <- parts[6:8]
-        if (all(trimws(margins) == "0")) {
-          zero_margins <- zero_margins + 1
-        }
-      }
+    # Fatal: file must exist
+    if (!file.exists(file)) {
+        stop("File not found: ", file, call. = FALSE)
     }
 
-    if (zero_margins > 0) {
-      warning(zero_margins, " Dialogue line(s) have all margins set to 0.\n",
-        "Text may be covered by video UI (especially on mobile/Shorts).",
-        call. = FALSE, immediate. = TRUE)
-      has_warnings <- TRUE
+    # Read file
+    lines <- tryCatch(
+                      readLines(file, warn = FALSE),
+                      error = function(e) {
+        stop("Cannot read file: ", file, "\n", e$message, call. = FALSE)
+    }
+    )
+
+    has_warnings <- FALSE
+    cat("Validating ASS file:", file, "\n\n")
+
+    # Check 1: PlayResX and PlayResY
+    playres_x <- any(grepl("^PlayResX:", lines, ignore.case = TRUE))
+    playres_y <- any(grepl("^PlayResY:", lines, ignore.case = TRUE))
+
+    if (!playres_x || !playres_y) {
+        warning("Missing PlayResX or PlayResY in [Script Info] section.\n",
+                "This can cause subtitles to render off-screen.",
+                call. = FALSE, immediate. = TRUE)
+        has_warnings <- TRUE
     } else {
-      cat("\u2713 Dialogue lines have non-zero margins\n")
+        cat("\u2713 PlayResX and PlayResY present\n")
     }
-  }
 
-  # Check 5: Style definition exists
-  style_lines <- grep("^Style:", lines, value = TRUE)
-  if (length(style_lines) == 0) {
-    warning("No Style definitions found.\n",
-      "Dialogue lines reference styles that don't exist.",
-      call. = FALSE, immediate. = TRUE)
-    has_warnings <- TRUE
-  } else {
-    cat("\u2713 Found", length(style_lines), "Style definition(s)\n")
-  }
+    # Check 2: At least one Dialogue line
+    dialogue_lines <- grep("^Dialogue:", lines, value = TRUE)
+    if (length(dialogue_lines) == 0) {
+        warning("No Dialogue lines found in file.\n",
+                "The subtitle file will render nothing.",
+                call. = FALSE, immediate. = TRUE)
+        has_warnings <- TRUE
+    } else {
+        cat("\u2713 Found", length(dialogue_lines), "Dialogue line(s)\n")
+    }
 
-  # Summary
-  cat("\n")
-  if (has_warnings) {
-    cat("Validation completed WITH WARNINGS.\n")
-    cat("The file may not render correctly. Review warnings above.\n")
-    invisible(FALSE)
-  } else {
-    cat("Validation PASSED. File looks good!\n")
-    invisible(TRUE)
-  }
+    # Check 3: No \k0 (zero-length karaoke)
+    k0_matches <- grep("\\\\k0(?![0-9])", lines, perl = TRUE, value = TRUE)
+    if (length(k0_matches) > 0) {
+        warning("Found ", length(k0_matches), " line(s) with \\k0 tags.\n",
+                "Zero-length karaoke tags cause libass to render nothing.\n",
+                "This is likely a bug in karaoke generation.",
+                call. = FALSE, immediate. = TRUE)
+        has_warnings <- TRUE
+    } else if (any(grepl("\\\\k[0-9]", lines))) {
+        cat("\u2713 No zero-length karaoke tags (\\k0) found\n")
+    }
+
+    # Check 4: Margins in Dialogue lines
+    if (length(dialogue_lines) > 0) {
+        # Parse margins from Dialogue lines
+        # Format: Dialogue: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+        zero_margins <- 0
+        for (dl in dialogue_lines) {
+            parts <- strsplit(dl, ",")[[1]]
+            if (length(parts) >= 9) {
+                margins <- parts[6:8]
+                if (all(trimws(margins) == "0")) {
+                    zero_margins <- zero_margins + 1
+                }
+            }
+        }
+
+        if (zero_margins > 0) {
+            warning(zero_margins, " Dialogue line(s) have all margins set to 0.\n",
+                    "Text may be covered by video UI (especially on mobile/Shorts).",
+                    call. = FALSE, immediate. = TRUE)
+            has_warnings <- TRUE
+        } else {
+            cat("\u2713 Dialogue lines have non-zero margins\n")
+        }
+    }
+
+    # Check 5: Style definition exists
+    style_lines <- grep("^Style:", lines, value = TRUE)
+    if (length(style_lines) == 0) {
+        warning("No Style definitions found.\n",
+                "Dialogue lines reference styles that don't exist.",
+                call. = FALSE, immediate. = TRUE)
+        has_warnings <- TRUE
+    } else {
+        cat("\u2713 Found", length(style_lines), "Style definition(s)\n")
+    }
+
+    # Summary
+    cat("\n")
+    if (has_warnings) {
+        cat("Validation completed WITH WARNINGS.\n")
+        cat("The file may not render correctly. Review warnings above.\n")
+        invisible(FALSE)
+    } else {
+        cat("Validation PASSED. File looks good!\n")
+        invisible(TRUE)
+    }
 }
-
