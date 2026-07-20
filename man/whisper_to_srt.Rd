@@ -12,7 +12,10 @@ containing `from`, `to`, and `text` columns.}
 \item{file}{Path where the SRT file will be written.}
 }
 \value{
-Invisibly returns the `file` path for piping.
+Invisibly returns the `file` path for piping. A JSON call record
+  is also written at `<file>.json` alongside the output, holding the
+  resolved arguments and facts about the produced file (event count, time
+  span). Disable the sidecar with `options(subtitles.sidecar = FALSE)`.
 }
 \description{
 Converts a structured transcription object (e.g., from audio.whisper)
@@ -27,9 +30,10 @@ The `data` field must contain:
 }
 \examples{
 \dontrun{
-  library(audio.whisper)
-  model <- whisper("base")
-  result <- predict(model, "audio.wav", language = "en")
+  # 'result' is a "whisper_transcription" object, e.g. from the
+  # audio.whisper package (https://github.com/bnosac/audio.whisper):
+  #   model <- audio.whisper::whisper("base")
+  #   result <- predict(model, "audio.wav", language = "en")
   whisper_to_srt(result, "captions.srt")
 }
 

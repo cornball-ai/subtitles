@@ -7,7 +7,10 @@
 #'   containing `from`, `to`, and `text` columns.
 #' @param file Path where the SRT file will be written.
 #'
-#' @return Invisibly returns the `file` path for piping.
+#' @return Invisibly returns the `file` path for piping. A JSON call record
+#'   is also written at `<file>.json` alongside the output, holding the
+#'   resolved arguments and facts about the produced file (event count, time
+#'   span). Disable the sidecar with `options(subtitles.sidecar = FALSE)`.
 #'
 #' @details
 #' The input must inherit from class `"whisper_transcription"`.
@@ -18,33 +21,26 @@
 #'
 #' @examples
 #' \dontrun{
-#'   library(audio.whisper)
-#'   model <- whisper("base")
-#'   result <- predict(model, "audio.wav", language = "en")
+#'   # 'result' is a "whisper_transcription" object, e.g. from the
+#'   # audio.whisper package (https://github.com/bnosac/audio.whisper):
+#'   #   model <- audio.whisper::whisper("base")
+#'   #   result <- predict(model, "audio.wav", language = "en")
 #'   whisper_to_srt(result, "captions.srt")
 #' }
 #'
 #' @seealso [whisper_to_ass()] for ASS format with styling support.
 #'
 #' @export
-whisper_to_srt <- function(
-  x,
-  file
-) {
-  stopifnot(inherits(x, "whisper_transcription"))
+whisper_to_srt <- function(x, file) {
+    .sidecar_arm(environment(), "file")
+    stopifnot(inherits(x, "whisper_transcription"))
 
-  d <- x$data
+    d <- x$data
 
-  lines <- unlist(lapply(seq_len(nrow(d)), function(i) {
-        c(
-          i,
-          paste0(d$from[i], " --> ", d$to[i]),
-          trimws(d$text[i]),
-          ""
-        )
-      }))
+    lines <- unlist(lapply(seq_len(nrow(d)), function(i) {
+        c(i, paste0(d$from[i], " --> ", d$to[i]), trimws(d$text[i]), "")
+    }))
 
-  writeLines(lines, file)
-  invisible(file)
+    writeLines(lines, file)
+    invisible(file)
 }
-

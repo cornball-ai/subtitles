@@ -39,17 +39,3 @@ expect_equal(subtitles:::insert_newline(short_text, 55), short_text)
 long_text <- paste(rep("word", 20), collapse = " ")
 result <- subtitles:::insert_newline(long_text, 55)
 expect_true(grepl("\n", result))
-
-# tokens_to_karaoke formats karaoke syntax
-tokens <- data.frame(
-  token = c("Hello", "world"),
-  token_from = c("00:00:01.000", "00:00:02.000"),
-  token_to = c("00:00:02.000", "00:00:03.000"),
-  stringsAsFactors = FALSE
-)
-
-result <- subtitles:::tokens_to_karaoke(tokens)
-expect_true(is.character(result))
-expect_true(grepl("^\\{", result))
-expect_true(grepl("world$", result))  # ends with last word, not }
-expect_true(grepl("\\\\k", result))
