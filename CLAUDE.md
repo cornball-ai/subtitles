@@ -1,6 +1,6 @@
 # subtitles
 
-Subtitle generation and FFmpeg rendering. Part of [cornyverse](~/cornyverse).
+Subtitle generation and FFmpeg rendering.
 
 ## Exports
 
