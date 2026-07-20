@@ -1,5 +1,5 @@
 Package: subtitles
-Version: 0.1.0.1
+Version: 0.1.1
 Title: Generate and Render Timed Subtitles Using 'FFmpeg'
 Description: Tools for generating standard subtitle files (SRT, ASS)
     from structured transcription outputs and rendering them into video
