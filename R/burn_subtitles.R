@@ -23,7 +23,7 @@
 #' Verify installation: `system("ffmpeg -version")`.
 #'
 #' FFmpeg invocation is transparent: all arguments are passed directly to the
-#' `ffmpeg` binary. Errors surface via processx with stderr visible for diagnostics.
+#' `ffmpeg` binary. Errors surface with FFmpeg's stderr visible for diagnostics.
 #'
 #' The function uses FFmpeg's `subtitles` filter with audio passthrough (`-c:a copy`).
 #'
@@ -40,8 +40,6 @@
 #'     style = "FontSize=36,Outline=2,Shadow=1"
 #'   )
 #' }
-#'
-#' @importFrom processx run
 #'
 #' @export
 burn_subtitles <- function(video, subtitles, output, style = NULL,
@@ -74,12 +72,18 @@ burn_subtitles <- function(video, subtitles, output, style = NULL,
         return(cmd)
     }
 
-    # Run FFmpeg with error handling
-    result <- processx::run("ffmpeg", args, error_on_status = FALSE)
+    # Run FFmpeg. system2() runs via the shell, so shQuote() each arg to keep the
+    # filtergraph (subtitles='...':force_style='...') intact through sh -c / cmd.exe;
+    # the filter-level escaping above is a separate layer and still required.
+    # stderr is captured so it can be surfaced on failure.
+    err <- suppressWarnings(system2("ffmpeg", shQuote(args),
+                                    stdout = FALSE, stderr = TRUE))
+    status <- attr(err, "status")
 
     # Surface stderr if FFmpeg failed
-    if (result$status != 0) {
-        stop("FFmpeg failed with status ", result$status, ":\n", result$stderr, call. = FALSE)
+    if (!is.null(status) && !identical(as.integer(status), 0L)) {
+        stop("FFmpeg failed with status ", status, ":\n",
+             paste(err, collapse = "\n"), call. = FALSE)
     }
 
     invisible(output)

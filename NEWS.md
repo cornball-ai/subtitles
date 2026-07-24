@@ -1,3 +1,8 @@
+# subtitles 0.1.1.1
+
+- `burn_subtitles()` now shells out to FFmpeg with base `system2()` instead of
+  `processx`, dropping `processx` from Imports (base R does the same job).
+
 # subtitles 0.1.1
 
 Initial CRAN release.

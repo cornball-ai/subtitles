@@ -37,7 +37,7 @@ This function requires FFmpeg (>= 5.0) with libass support on your system PATH.
 Verify installation: `system("ffmpeg -version")`.
 
 FFmpeg invocation is transparent: all arguments are passed directly to the
-`ffmpeg` binary. Errors surface via processx with stderr visible for diagnostics.
+`ffmpeg` binary. Errors surface with FFmpeg's stderr visible for diagnostics.
 
 The function uses FFmpeg's `subtitles` filter with audio passthrough (`-c:a copy`).
 }
