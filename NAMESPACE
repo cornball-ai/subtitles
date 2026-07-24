@@ -5,5 +5,3 @@ export(validate_ass)
 export(whisper_to_ass)
 export(whisper_to_srt)
 export(words_to_tokens)
-
-importFrom(processx,run)

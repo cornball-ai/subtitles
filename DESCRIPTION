@@ -20,8 +20,6 @@ BugReports: https://github.com/cornball-ai/subtitles/issues
 Encoding: UTF-8
 SystemRequirements: ffmpeg (>= 5.0), libass
 Imports:
-    jsonlite,
-    processx
+    jsonlite
 Suggests:
     tinytest
-RoxygenNote: 7.3.3
