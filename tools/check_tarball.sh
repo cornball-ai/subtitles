@@ -38,9 +38,37 @@ pkg_dir=$(cd "$pkg_dir" && pwd)
 
 # Standard R package top-level entries. Anything else is a finding: either
 # genuinely new package content (add it here, deliberately) or contamination.
-ALLOWED="DESCRIPTION NAMESPACE NEWS.md README.md LICENSE LICENSE.md
-         R man inst tests data src vignettes demo exec po build
-         configure configure.win cleanup cleanup.win MD5 .Rinstignore"
+#
+# One per line, matched with `grep -Fqx`: fixed-string, whole-line. A
+# substring or regex match here fails OPEN -- an entry named `R.*` would
+# match `R` as a pattern and be waved through as expected content.
+allowed_list() {
+  cat <<'EOF'
+DESCRIPTION
+NAMESPACE
+NEWS.md
+README.md
+LICENSE
+LICENSE.md
+R
+man
+inst
+tests
+data
+src
+vignettes
+demo
+exec
+po
+build
+configure
+configure.win
+cleanup
+cleanup.win
+MD5
+.Rinstignore
+EOF
+}
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -69,15 +97,24 @@ fi
 root=$(ls "$work/x" | head -1)
 pkg_root="$work/x/$root"
 
+# Three globs, because each misses what the others catch: `*` skips all
+# dotfiles, `.[!.]*` catches `.foo` but not `..foo`, and `..?*` catches
+# `..foo` without matching `.` or `..` themselves. A missed entry fails
+# OPEN. `-e || -L` so a dangling symlink is inspected rather than skipped
+# (`-e` follows the link and is false when the target is gone).
 fail=0
 count=0
-for path in "$pkg_root"/* "$pkg_root"/.[!.]*; do
-  [ -e "$path" ] || continue
+for path in "$pkg_root"/* "$pkg_root"/.[!.]* "$pkg_root"/..?*; do
+  [ -e "$path" ] || [ -L "$path" ] || continue
   e=$(basename "$path")
   count=$((count + 1))
-  if ! printf '%s' "$ALLOWED" | grep -qw -- "$e"; then
-    kb=$(du -sk "$path" | awk '{print $1}')
-    echo "::error::unexpected top-level entry: ${e} (${kb} KB)"
+  if ! allowed_list | grep -Fqx -- "$e"; then
+    if [ -L "$path" ] && [ ! -e "$path" ]; then
+      echo "::error::unexpected top-level entry: ${e} (dangling symlink)"
+    else
+      kb=$(du -sk "$path" | awk '{print $1}')
+      echo "::error::unexpected top-level entry: ${e} (${kb} KB)"
+    fi
     fail=1
   fi
 done

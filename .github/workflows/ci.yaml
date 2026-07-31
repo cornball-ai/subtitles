@@ -74,5 +74,12 @@ jobs:
       - name: Validate tarball contents
         run: bash tools/check_tarball.sh
 
+      # Verifies the validator's FAILURE behaviour, not just its clean path.
+      # A validator that fails open is worse than none, and both of the bugs
+      # these cases pin were live: `grep -qw` matched `R.*` against the
+      # allowlist entry `R`, and the dot-glob missed `..foo` entirely.
+      - name: Validator self-test (negative cases)
+        run: bash tools/check_tarball_selftest.sh
+
       - name: Test
         run: ./run.sh run_tests
