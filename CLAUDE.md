@@ -39,3 +39,22 @@ cornball_sidecar schema v1; see `R/sidecar.R`.
 
 - FFmpeg >= 5.0
 - libass
+
+## Before submitting to CRAN
+
+Run this against the real working tree, every time:
+
+```bash
+bash tools/check_tarball.sh
+```
+
+`R CMD build` packages the working **directory**, not the git tree, and it
+does not skip arbitrary dot-directories -- only a fixed known set. So any
+untracked scratch left in the package root ships. This has already happened
+twice: a `git worktree add` left a full second copy of whisper inside
+whisper, and a temporary clone of an unrelated package in this repo's root
+contributed 179 of 213 tarball entries (95% of the tarball).
+
+CI runs the same validator, but **CI cannot catch this class** -- it checks
+out a clean tree, so untracked local files do not exist there. The local run
+is the only thing that sees them.
