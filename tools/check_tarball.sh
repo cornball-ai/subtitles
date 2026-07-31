@@ -20,6 +20,12 @@
 # tree catches this class**, which is why this is a mandatory
 # pre-submission step and not merely a CI job.
 #
+# Portability: this is a mandatory local step, so it must run on whatever
+# machine is submitting. Kept to POSIX-ish tools -- no `stat -c` (GNU-only),
+# no `du -b` (GNU-only), and no parsing of `tar -tv` output, whose column
+# layout differs between GNU tar and bsdtar. Sizes come from `du -sk` on
+# extracted entries instead.
+#
 # Usage:
 #   tools/check_tarball.sh [package-dir]     # default: repo root
 #
@@ -51,23 +57,33 @@ if [ -z "$tarball" ]; then
   echo "::error::no tarball produced"
   exit 1
 fi
-echo "tarball: $(basename "$tarball") ($(stat -c%s "$tarball") bytes)"
+echo "tarball: $(basename "$tarball") ($(wc -c <"$tarball" | tr -d ' ') bytes)"
 
-# Top-level entries inside the package directory in the tarball.
-entries=$(tar tzf "$tarball" | awk -F/ 'NF>1 && $2 != "" {print $2}' | sort -u)
+# Extract and measure on disk: avoids `tar -tv` column-layout differences
+# between GNU tar and bsdtar, and gives portable sizes via `du -sk`.
+mkdir -p "$work/x"
+if ! tar xzf "$tarball" -C "$work/x"; then
+  echo "::error::could not extract tarball"
+  exit 1
+fi
+root=$(ls "$work/x" | head -1)
+pkg_root="$work/x/$root"
 
 fail=0
-for e in $entries; do
-  if ! grep -qw -- "$e" <<<"$ALLOWED"; then
-    bytes=$(tar tzvf "$tarball" | awk -v p="/$e" '$6 ~ p {s+=$3} END {print s+0}')
-    printf '::error::unexpected top-level entry: %s (%.1f KB)\n' \
-      "$e" "$(echo "$bytes" | awk '{print $1/1024}')"
+count=0
+for path in "$pkg_root"/* "$pkg_root"/.[!.]*; do
+  [ -e "$path" ] || continue
+  e=$(basename "$path")
+  count=$((count + 1))
+  if ! printf '%s' "$ALLOWED" | grep -qw -- "$e"; then
+    kb=$(du -sk "$path" | awk '{print $1}')
+    echo "::error::unexpected top-level entry: ${e} (${kb} KB)"
     fail=1
   fi
 done
 
 if [ "$fail" -eq 0 ]; then
-  echo "tarball contents: OK ($(wc -w <<<"$entries") top-level entries)"
+  echo "tarball contents: OK (${count} top-level entries)"
 else
   echo
   echo "R CMD build packages the working directory, not the git tree."

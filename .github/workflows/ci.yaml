@@ -48,9 +48,6 @@ jobs:
           if [ "$fail" -eq 0 ]; then echo "size guard: OK"; fi
           exit "$fail"
 
-      - name: Validate tarball contents
-        run: bash tools/check_tarball.sh
-
   ci:
     strategy:
       fail-fast: false
@@ -69,6 +66,13 @@ jobs:
 
       - name: Dependencies
         run: ./run.sh install_deps
+
+      # Needs R, so it lives here rather than in size-guard, which has no R
+      # setup. Runs on both matrix legs on purpose: the script is a mandatory
+      # LOCAL pre-submission step, so its portability across GNU and BSD
+      # userland is worth exercising, not assuming.
+      - name: Validate tarball contents
+        run: bash tools/check_tarball.sh
 
       - name: Test
         run: ./run.sh run_tests
