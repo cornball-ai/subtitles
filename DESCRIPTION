@@ -1,5 +1,5 @@
 Package: subtitles
-Version: 0.1.1.2
+Version: 0.1.1.3
 Title: Generate and Render Timed Subtitles Using 'FFmpeg'
 Description: Tools for generating timed subtitle files and rendering them
     into video with the 'FFmpeg' command-line interface

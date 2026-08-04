@@ -104,4 +104,21 @@ for (karaoke in c(TRUE, FALSE)) {
 
 expect_error(validate_ass(tempfile(fileext = ".ass")), "File not found")
 
+# ---- the karaoke refusal names the diarized case ----
+# "add word-level timing" is unactionable for a speaker-labelled result: no
+# request shape returns words alongside speakers, so the message has to say
+# that karaoke = FALSE is the only way out rather than implying a retry.
+
+no_words <- structure(
+    list(data = data.frame(
+             from = "00:00:00.000", to = "00:00:02.000",
+             text = "HOUSTON: We copy you down, Eagle.",
+             stringsAsFactors = FALSE)),
+    class = "whisper_transcription")
+
+expect_error(whisper_to_ass(no_words, tempfile(fileext = ".ass")),
+             "diarized")
+expect_error(whisper_to_ass(no_words, tempfile(fileext = ".ass")),
+             "karaoke = FALSE")
+
 unlink(c(f, fp, fs, fm, fn))

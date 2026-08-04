@@ -1,3 +1,12 @@
+# subtitles 0.1.1.3
+
+- The `karaoke = TRUE` error in `whisper_to_ass()` now names the case it
+  cannot help with. Speaker-diarized transcriptions never carry word
+  timings -- no request shape returns words alongside speakers -- so
+  "ensure your transcription includes word-level timing" was advice that
+  path could not act on. The message now says `karaoke = FALSE` is the only
+  option there.
+
 # subtitles 0.1.1.2
 
 - `validate_ass()` no longer warns about zero margins on Dialogue lines that
