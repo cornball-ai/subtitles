@@ -104,21 +104,72 @@ for (karaoke in c(TRUE, FALSE)) {
 
 expect_error(validate_ass(tempfile(fileext = ".ass")), "File not found")
 
-# ---- the karaoke refusal names the diarized case ----
-# "add word-level timing" is unactionable for a speaker-labelled result: no
-# request shape returns words alongside speakers, so the message has to say
-# that karaoke = FALSE is the only way out rather than implying a retry.
+# ---- the karaoke refusal, and when it mentions speakers ----
+# "add word-level timing" is unactionable when the transcriber returns
+# speakers but not words, so the error says so. That note is gated on the
+# object actually carrying labels: some diarizing pipelines return both, and
+# for those this is just a missing argument.
 
-no_words <- structure(
-    list(data = data.frame(
-             from = "00:00:00.000", to = "00:00:02.000",
-             text = "HOUSTON: We copy you down, Eagle.",
-             stringsAsFactors = FALSE)),
-    class = "whisper_transcription")
+tokenless <- function(speaker = NULL) {
+    d <- data.frame(from = c("00:00:00.000", "00:00:02.000"),
+                    to = c("00:00:02.000", "00:00:04.000"),
+                    text = c("We copy you down, Eagle.",
+                             "The Eagle has landed."),
+                    stringsAsFactors = FALSE)
+    segs <- data.frame(start = c(0, 2), end = c(2, 4), text = d$text,
+                       stringsAsFactors = FALSE)
+    if (!is.null(speaker)) segs$speaker <- speaker
+    structure(list(data = d, segments = segs),
+              class = "whisper_transcription")
+}
 
-expect_error(whisper_to_ass(no_words, tempfile(fileext = ".ass")),
-             "diarized")
-expect_error(whisper_to_ass(no_words, tempfile(fileext = ".ass")),
+# Both shapes refuse, and both name the argument that fixes it.
+expect_error(whisper_to_ass(tokenless(), tempfile(fileext = ".ass")),
              "karaoke = FALSE")
+expect_error(
+    whisper_to_ass(tokenless(c("HOUSTON", "ARMSTRONG")),
+                   tempfile(fileext = ".ass")),
+    "karaoke = FALSE")
+
+# Only the labelled one mentions speakers. Asserting the absence is the
+# point: the note used to be appended unconditionally, so a test that only
+# checked the labelled case passed without any detection happening.
+expect_error(
+    whisper_to_ass(tokenless(c("HOUSTON", "ARMSTRONG")),
+                   tempfile(fileext = ".ass")),
+    "carries speaker labels")
+
+plain_err <- tryCatch(
+    whisper_to_ass(tokenless(), tempfile(fileext = ".ass")),
+    error = function(e) conditionMessage(e))
+expect_false(grepl("speaker", plain_err))
+expect_false(grepl("diariz", plain_err))
+
+# ---- has_speaker_labels() ----
+# Shape-based, not provider-based: this package takes input from several
+# transcribers and diarization is not one vendor's feature.
+
+hsl <- subtitles:::has_speaker_labels
+
+expect_true(hsl(tokenless(c("HOUSTON", "ARMSTRONG"))))
+expect_false(hsl(tokenless()))
+
+# A speaker column present but empty is not labelled input. This guards a
+# malformed or hand-assembled object, not partial matching: a provider that
+# cannot match a speaker to a reference gives it a generic label like "A"
+# rather than nothing.
+expect_false(hsl(tokenless(c(NA, NA))))
+expect_false(hsl(tokenless(c("", ""))))
+expect_true(hsl(tokenless(c("HOUSTON", NA))))
+
+# Labels on data rather than segments count too.
+on_data <- tokenless()
+on_data$segments <- NULL
+on_data$data$speaker <- c("HOUSTON", "ARMSTRONG")
+expect_true(hsl(on_data))
+
+expect_false(hsl(NULL))
+expect_false(hsl(list()))
+expect_false(hsl("not a transcription"))
 
 unlink(c(f, fp, fs, fm, fn))
