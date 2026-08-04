@@ -18,7 +18,9 @@
 #' - Missing PlayResX or PlayResY (causes off-screen rendering)
 #' - No Dialogue lines found (nothing to render)
 #' - Zero-length karaoke tags (backslash-k0) present (causes silent failures)
-#' - Missing or zero margins in Dialogue lines (may be covered by UI)
+#' - Missing or zero margins in Dialogue lines (may be covered by UI).
+#'   Lines carrying a `\\pos` override are exempt: that tag sets absolute
+#'   coordinates and libass ignores margins for them.
 #' - Missing or invalid Style definition
 #'
 #' Use this function to debug ASS files that aren't rendering as expected.
@@ -91,11 +93,23 @@ validate_ass <- function(file) {
     }
 
     # Check 4: Margins in Dialogue lines
+    #
+    # Skips lines carrying \pos: that tag places the event at absolute
+    # coordinates and libass ignores the margins entirely, so zero margins
+    # there are correct rather than a hazard. Without this exemption the
+    # check fires on every line of our own karaoke output, which positions
+    # each word with \pos -- a validator that warns about correct files
+    # trains people to ignore it.
     if (length(dialogue_lines) > 0) {
         # Parse margins from Dialogue lines
         # Format: Dialogue: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
         zero_margins <- 0
+        positioned <- 0
         for (dl in dialogue_lines) {
+            if (grepl("\\\\pos\\s*\\(", dl)) {
+                positioned <- positioned + 1
+                next
+            }
             parts <- strsplit(dl, ",")[[1]]
             if (length(parts) >= 9) {
                 margins <- parts[6:8]
@@ -110,6 +124,9 @@ validate_ass <- function(file) {
                     "Text may be covered by video UI (especially on mobile/Shorts).",
                     call. = FALSE, immediate. = TRUE)
             has_warnings <- TRUE
+        } else if (positioned == length(dialogue_lines)) {
+            message("\u2713 All Dialogue lines are positioned with \\pos ",
+                    "(margins do not apply)")
         } else {
             message("\u2713 Dialogue lines have non-zero margins")
         }

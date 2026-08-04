@@ -3,8 +3,15 @@
 \alias{whisper_to_ass}
 \title{Convert Whisper Transcription to Advanced SubStation Alpha Format}
 \usage{
-whisper_to_ass(x, file, karaoke = TRUE, playres = c(1080, 1080),
-               max_chars_per_line = 22, preset = "shorts", max_lines = 2)
+whisper_to_ass(
+  x,
+  file,
+  karaoke = TRUE,
+  playres = c(1080, 1080),
+  max_chars_per_line = 22,
+  preset = "shorts",
+  max_lines = 2
+)
 }
 \arguments{
 \item{x}{An object of class `"whisper_transcription"`.}
