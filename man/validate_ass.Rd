@@ -26,7 +26,9 @@ This function checks for common ASS file issues:
 - Missing PlayResX or PlayResY (causes off-screen rendering)
 - No Dialogue lines found (nothing to render)
 - Zero-length karaoke tags (backslash-k0) present (causes silent failures)
-- Missing or zero margins in Dialogue lines (may be covered by UI)
+- Missing or zero margins in Dialogue lines (may be covered by UI).
+  Lines carrying a `\\pos` override are exempt: that tag sets absolute
+  coordinates and libass ignores margins for them.
 - Missing or invalid Style definition
 
 Use this function to debug ASS files that aren't rendering as expected.

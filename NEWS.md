@@ -1,3 +1,13 @@
+# subtitles 0.1.1.2
+
+- `validate_ass()` no longer warns about zero margins on Dialogue lines that
+  carry a `\pos` override. That tag places the event at absolute coordinates
+  and libass ignores the margins, so zero is correct there. The check fired
+  on every line of this package's own karaoke output, since
+  `whisper_to_ass(karaoke = TRUE)` positions each word with `\pos` -- so a
+  correctly written file was reported as suspect. The exemption is per line:
+  an unpositioned line with zero margins is still flagged.
+
 # subtitles 0.1.1.1
 
 - `burn_subtitles()` now shells out to FFmpeg with base `system2()` instead of
