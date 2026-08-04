@@ -113,9 +113,16 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
     # Validate karaoke requirements
     if (karaoke) {
         if (is.null(x$tokens) || !is.data.frame(x$tokens)) {
+            # Naming the speaker-labelled case matters: "add word-level
+            # timing" is advice you cannot act on there. No request shape
+            # returns words alongside speakers, so someone on that path
+            # would otherwise re-request with different granularity and
+            # get the same result.
             stop(
                  "karaoke = TRUE requires 'tokens' or 'words' field in the transcription object.\n",
-                 "Either set karaoke = FALSE or ensure your transcription includes word-level timing.",
+                 "Either set karaoke = FALSE or ensure your transcription includes word-level timing.\n",
+                 "Note: speaker-diarized transcriptions never carry word timings, ",
+                 "so karaoke = FALSE is the only option for those.",
                  call. = FALSE
             )
         }
