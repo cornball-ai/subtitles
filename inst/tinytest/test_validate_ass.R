@@ -154,8 +154,10 @@ hsl <- subtitles:::has_speaker_labels
 expect_true(hsl(tokenless(c("HOUSTON", "ARMSTRONG"))))
 expect_false(hsl(tokenless()))
 
-# A speaker column present but empty is not labelled input. Unmatched
-# speakers come back NA from a partial reference match.
+# A speaker column present but empty is not labelled input. This guards a
+# malformed or hand-assembled object, not partial matching: a provider that
+# cannot match a speaker to a reference gives it a generic label like "A"
+# rather than nothing.
 expect_false(hsl(tokenless(c(NA, NA))))
 expect_false(hsl(tokenless(c("", ""))))
 expect_true(hsl(tokenless(c("HOUSTON", NA))))
