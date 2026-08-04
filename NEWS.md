@@ -1,3 +1,13 @@
+# subtitles 0.1.1.4
+
+- The speaker note added to the `karaoke = TRUE` error in 0.1.1.3 was
+  appended to every tokenless transcription and claimed diarized output
+  never carries word timings. Neither held: nothing detected diarization,
+  and while OpenAI does not return words alongside speakers, other
+  pipelines do. The note is now gated on the object actually carrying a
+  `speaker` column, and says which services behave that way rather than
+  generalising to all of them.
+
 # subtitles 0.1.1.3
 
 - The `karaoke = TRUE` error in `whisper_to_ass()` now names the case it

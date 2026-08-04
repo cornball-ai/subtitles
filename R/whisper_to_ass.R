@@ -113,16 +113,25 @@ whisper_to_ass <- function(x, file, karaoke = TRUE, playres = c(1080, 1080),
     # Validate karaoke requirements
     if (karaoke) {
         if (is.null(x$tokens) || !is.data.frame(x$tokens)) {
-            # Naming the speaker-labelled case matters: "add word-level
-            # timing" is advice you cannot act on there. No request shape
-            # returns words alongside speakers, so someone on that path
-            # would otherwise re-request with different granularity and
-            # get the same result.
+            # The extra line is for speaker-labelled input only. Some
+            # diarizing pipelines return words and speakers together and
+            # this is just a missing argument for them, so the note is
+            # gated on the object actually carrying labels rather than
+            # appended to every tokenless transcription.
+            note <- if (has_speaker_labels(x)) {
+                paste0("\nThis transcription carries speaker labels but no ",
+                       "word timings. Some services -- OpenAI's diarizing ",
+                       "models among them -- do not return the two ",
+                       "together, in which case karaoke = FALSE is the only ",
+                       "option. If yours does return word timings, pass ",
+                       "them as a 'words' or 'tokens' field.")
+            } else {
+                ""
+            }
             stop(
                  "karaoke = TRUE requires 'tokens' or 'words' field in the transcription object.\n",
-                 "Either set karaoke = FALSE or ensure your transcription includes word-level timing.\n",
-                 "Note: speaker-diarized transcriptions never carry word timings, ",
-                 "so karaoke = FALSE is the only option for those.",
+                 "Either set karaoke = FALSE or ensure your transcription includes word-level timing.",
+                 note,
                  call. = FALSE
             )
         }
